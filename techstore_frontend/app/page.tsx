@@ -56,6 +56,7 @@ export default function Home() {
 
     return Array.from(groups.entries()).slice(0, CATEGORY_LIMIT).map(([name, categoryProducts]) => ({ name, products: categoryProducts }));
   }, [products]);
+  console.log("products :",products)
 
   return (
     <div className="min-h-screen bg-slate-50">

@@ -19,12 +19,9 @@ export default function CategoryPage() {
     const [selectedCategory, setSelectedCategory] = useState<CategoryOption | null>(null);
 
     useEffect(() => {
-        void fetchCategoriesParent();
+        fetchCategoriesParent();
     }, []);
 
-    const refreshCategories = async () => {
-        await fetchCategoriesParent();
-    };
 
     const handleViewDetails = async (category: CategoryOption) => {
         setSelectedCategory(category);
@@ -42,7 +39,7 @@ export default function CategoryPage() {
 
         try {
             await deleteCategory(category.id);
-            await refreshCategories();
+            await fetchCategoriesParent();
         } catch (error) {
             console.error("Không thể xóa loại sản phẩm:", error);
             window.alert("Xóa loại sản phẩm thất bại. Vui lòng thử lại.");
@@ -97,11 +94,11 @@ export default function CategoryPage() {
             </div>
 
             <Dialog open={openCreateForm} onOpenChange={setOpenCreateForm}>
-                <DialogContent className="sm:max-w-[700px]"><DialogHeader><DialogTitle>Thêm loại sản phẩm</DialogTitle></DialogHeader><CreateCategoryForm onSaved={() => { setOpenCreateForm(false); void refreshCategories(); }} /></DialogContent>
+                <DialogContent className="sm:max-w-[700px]"><DialogHeader><DialogTitle>Thêm loại sản phẩm</DialogTitle></DialogHeader><CreateCategoryForm onSaved={() => { setOpenCreateForm(false); fetchCategoriesParent(); }} /></DialogContent>
             </Dialog>
 
             <Dialog open={openEditForm} onOpenChange={setOpenEditForm}>
-                <DialogContent className="sm:max-w-[700px]"><DialogHeader><DialogTitle>Sửa loại sản phẩm</DialogTitle></DialogHeader><CreateCategoryForm category={selectedCategory} onSaved={() => { setOpenEditForm(false); void refreshCategories(); }} /></DialogContent>
+                <DialogContent className="sm:max-w-[700px]"><DialogHeader><DialogTitle>Sửa loại sản phẩm</DialogTitle></DialogHeader><CreateCategoryForm category={selectedCategory} onSaved={() => { setOpenEditForm(false); fetchCategoriesParent(); }} /></DialogContent>
             </Dialog>
 
             <Dialog open={openDetails} onOpenChange={setOpenDetails}>
