@@ -36,7 +36,7 @@ public interface MessageRepository extends JpaRepository<Message,Integer>{
                 ORDER BY MAX(m.created_at) DESC
                 LIMIT 20
             """, nativeQuery = true)
-    List<User> getLastestSenders(@Param("userId") int userId,
+    List<User> getConversationUsers(@Param("userId") int userId,
                               @Param("keyword") String keyword);
 
 
