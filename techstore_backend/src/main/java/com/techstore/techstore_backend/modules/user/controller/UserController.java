@@ -3,6 +3,7 @@ package com.techstore.techstore_backend.modules.user.controller;
 import com.techstore.techstore_backend.modules.user.dto.request.UserRequest;
 import com.techstore.techstore_backend.shared.response.ApiResponse;
 import com.techstore.techstore_backend.modules.user.dto.response.UserResponse;
+import com.techstore.techstore_backend.modules.user.enums.UserType;
 import com.techstore.techstore_backend.modules.user.service.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,10 +31,12 @@ public class UserController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<UserResponse>>> findAll() {
+    public ResponseEntity<ApiResponse<List<UserResponse>>> findAll(
+            @RequestParam(required = false) String username,
+            @RequestParam(required = false) UserType userType) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         log.info("Username {}:",authentication.getName());
-        List<UserResponse> listUser = userService.findAll();
+        List<UserResponse> listUser = userService.findAll(username, userType);
         return ResponseEntity.ok(ApiResponse.<List<UserResponse>>builder()
                 .code(200)
                 .message("Lấy danh sách user thành công")
@@ -83,4 +86,5 @@ public class UserController {
                 .build()
         );
     }
+
 }

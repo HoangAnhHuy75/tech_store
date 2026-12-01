@@ -4,6 +4,7 @@ import com.techstore.techstore_backend.modules.user.dto.request.UserRequest;
 import com.techstore.techstore_backend.modules.user.dto.response.UserResponse;
 import com.techstore.techstore_backend.modules.role.entity.Role;
 import com.techstore.techstore_backend.modules.user.entity.User;
+import com.techstore.techstore_backend.modules.user.enums.UserType;
 import com.techstore.techstore_backend.shared.exception.AppException;
 import com.techstore.techstore_backend.shared.exception.ErrorCode;
 import com.techstore.techstore_backend.modules.role.repository.RoleRepository;
@@ -60,8 +61,9 @@ public class UserService {
     }
 
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
-    public List<UserResponse> findAll() {
-        List<User> listUser = userRepository.findAll();
+    public List<UserResponse> findAll(String username, UserType userType) {
+        String usernameFilter = username == null ? "" : username.trim();
+        List<User> listUser = userRepository.findAllFiltered(usernameFilter, userType);
         return listUser.stream()
                 .map(this::mapToUserResponse)
                 .toList();
