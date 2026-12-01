@@ -36,13 +36,14 @@ public class MessageService {
         return messages.stream().map(this::mapToMessageResponse).toList();
     }
 
-    public List<UserResponse> getLastestMessageForUser(Integer userId, String keyWord){
-        List<User> users = messageRepository.getLastestSenders(userId,keyWord);
+    public List<UserResponse> getConversationUsers(Integer userId, String keyWord){
+        List<User> users = messageRepository.getConversationUsers(userId,keyWord);
         return users.stream().map(this::mapToUserResponse).toList();
     }
 
     public MessageResponse mapToMessageResponse(Message message){
         return MessageResponse.builder()
+                .id(message.getId())
                 .content(message.getContent())
                 .receiverId(message.getReceiver().getId())
                 .senderId(message.getSender().getId())

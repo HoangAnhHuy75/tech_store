@@ -4,12 +4,11 @@ import com.techstore.techstore_backend.modules.message.dto.request.MessageReques
 import com.techstore.techstore_backend.modules.message.dto.response.MessageResponse;
 import com.techstore.techstore_backend.modules.message.service.MessageService;
 import com.techstore.techstore_backend.modules.user.dto.response.UserResponse;
-import com.techstore.techstore_backend.modules.user.entity.User;
 import com.techstore.techstore_backend.shared.response.ApiResponse;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.messaging.Message;
+import org.springframework.messaging.handler.annotation.MessageMapping;
+import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,20 +20,18 @@ import java.util.List;
 public class MessageController {
     private final MessageService messageService;
     private final SimpMessagingTemplate simpMessagingTemplate;
-
-    @PostMapping
-    ResponseEntity<ApiResponse<MessageResponse>> createMessage(@RequestBody @Valid MessageRequest request){
-        MessageResponse messageResponse = messageService.createMessage(request);
-        String receiverId = String.valueOf(request.getReceiverId());
+    @MessageMapping("/chat")
+    public void processMessage(@Payload MessageRequest request) {
+        MessageResponse savedMessage = messageService.createMessage(request);
         simpMessagingTemplate.convertAndSendToUser(
-                receiverId,
+                String.valueOf(request.getReceiverId()),
                 "/queue/messages",
-                messageResponse
+                savedMessage
         );
-        return ResponseEntity.ok(ApiResponse.<MessageResponse>builder()
-                        .message("Success")
-                        .result(messageResponse)
-                        .build()
+        simpMessagingTemplate.convertAndSendToUser(
+                String.valueOf(request.getSenderId()),
+                "/queue/messages",
+                savedMessage
         );
     }
     @GetMapping("/conversation")
@@ -49,8 +46,8 @@ public class MessageController {
     }
 
     @GetMapping("/{userId}")
-    ResponseEntity<ApiResponse<List<UserResponse>>> getConversation(@PathVariable int userId, @RequestParam(required = false) String key){
-        List<UserResponse> messageList = messageService.getLastestMessageForUser(userId,key);
+    ResponseEntity<ApiResponse<List<UserResponse>>> getConversationUsers(@PathVariable int userId, @RequestParam(required = false) String key){
+        List<UserResponse> messageList = messageService.getConversationUsers(userId,key);
         return ResponseEntity.ok(
                 ApiResponse.<List<UserResponse>>builder()
                         .message("Success")
