@@ -53,7 +53,11 @@ public enum ErrorCode {
     USER_VOUCHER_ALREADY_USED(1034,"Bạn đã sử dụng hết lượt voucher",HttpStatus.BAD_REQUEST),
 
     ORDER_NOT_EXIST(1035,"Không tìm thấy Order",HttpStatus.BAD_REQUEST),
-    ORDER_DATE_RANGE_INVALID(1036, "Khoảng thời gian lọc đơn hàng không hợp lệ", HttpStatus.BAD_REQUEST);
+    ORDER_DATE_RANGE_INVALID(1036, "Khoảng thời gian lọc đơn hàng không hợp lệ", HttpStatus.BAD_REQUEST),
+
+    INTERNAL_ERROR(1100, "Lỗi hệ thống", HttpStatus.INTERNAL_SERVER_ERROR),
+    INVALID_ARGUMENT(1101, "Dữ liệu không hợp lệ", HttpStatus.BAD_REQUEST),
+    PAYLOAD_TOO_LARGE(1102, "Tệp vượt quá giới hạn cho phép", HttpStatus.PAYLOAD_TOO_LARGE);
     int code;
     String message;
     HttpStatus httpStatus;

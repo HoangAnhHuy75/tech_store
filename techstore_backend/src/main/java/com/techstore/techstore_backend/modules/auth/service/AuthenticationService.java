@@ -175,7 +175,7 @@ public class AuthenticationService {
             }
             return jwsObject.serialize();
         } catch (JOSEException e) {
-            throw new RuntimeException(e);
+            throw new AppException(ErrorCode.INTERNAL_ERROR, e.getMessage());
         }
     }
 
