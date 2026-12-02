@@ -51,7 +51,7 @@ export default function Header() {
                         </li>
 
                         <li className="relative group">
-                            <Link href="/products" className="hover:text-blue-600 transition-colors">
+                            <Link href="/" className="hover:text-blue-600 transition-colors">
                                 Sản phẩm
                             </Link>
 
@@ -200,10 +200,12 @@ export default function Header() {
 
                     {/* Cart */}
                     <Button variant="ghost" size="icon" className="relative" aria-label="Cart">
-                        <ShoppingBag className="h-5 w-5 text-gray-700" />
-                        <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white shadow-sm">
-                            0
-                        </span>
+                        <Link href="/cart">
+                            <ShoppingBag className="h-5 w-5 text-gray-700" />
+                            <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white shadow-sm">
+                                0
+                            </span>
+                        </Link>
                     </Button>
 
                     <div className="ml-3 hidden items-center gap-3 sm:flex">

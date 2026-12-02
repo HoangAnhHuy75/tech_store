@@ -13,15 +13,15 @@ const menuGroups = [
             { href: "/admin", label: "Trang chủ", icon: Home },
             { href: "/admin/category", label: "Loại sản phẩm", icon: Tags },
             { href: "/admin/product", label: "Sản phẩm", icon: Package },
-            { href: "/admin/specifications", label: "Thông số kỹ thuật", icon: Settings },
+            { href: "/admin/specification", label: "Thông số kỹ thuật", icon: Settings },
         ],
     },
     {
         title: "Khác",
         items: [
-            { href: "/admin/users", label: "Người dùng", icon: Users },
-            { href: "/admin/orders", label: "Đơn hàng", icon: ShoppingCart },
-            { href: "/admin/messages", label: "Tin nhắn", icon: MessageCircle },
+            { href: "/admin/user", label: "Người dùng", icon: Users },
+            { href: "/admin/order", label: "Đơn hàng", icon: ShoppingCart },
+            { href: "/admin/message", label: "Tin nhắn", icon: MessageCircle },
         ],
     },
 ];

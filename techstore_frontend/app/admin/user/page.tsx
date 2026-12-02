@@ -19,7 +19,7 @@ export default function AdminUsersPage() {
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
   useEffect(() => {
-    void fetchUsers(username, userType);
+    fetchUsers(username, userType);
   }, [fetchUsers, username, userType]);
 
   // const applyFilters = () => {
