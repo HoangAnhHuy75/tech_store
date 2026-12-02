@@ -9,6 +9,7 @@ import com.techstore.techstore_backend.shared.exception.AppException;
 import com.techstore.techstore_backend.shared.exception.ErrorCode;
 import com.techstore.techstore_backend.modules.image.repository.ImageRepository;
 import com.techstore.techstore_backend.modules.product.repository.ProductRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -18,15 +19,12 @@ import java.util.List;
 import java.util.Map;
 
 @Service
+@RequiredArgsConstructor
 public class ImageService {
-    @Autowired
-    ImageRepository imageRepository;
+    private final ImageRepository imageRepository;
+    private final Cloudinary cloudinary;
+    private final ProductRepository productRepository;
 
-    @Autowired
-    Cloudinary cloudinary;
-
-    @Autowired
-    ProductRepository productRepository;
     public List<ImageResponse> createImages(MultipartFile[] files, Integer productId) throws Exception{
         Product product = productRepository.findById(productId).orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_EXIST));
         List<ImageResponse> imageResponses = new ArrayList<>();
@@ -41,6 +39,11 @@ public class ImageService {
             imageResponses.add(mapToImageResponse(imageRepository.save(image)));
         }
         return imageResponses;
+    }
+
+    public ImageResponse getFirstImageByProductId(Integer productId){
+        Image image = imageRepository.findFirstByProductIdOrderByIdDesc(productId).orElseThrow(() -> new AppException(ErrorCode.IMAGE_NOT_EXIST));
+        return mapToImageResponse(image);
     }
 
     public ImageResponse mapToImageResponse(Image image){

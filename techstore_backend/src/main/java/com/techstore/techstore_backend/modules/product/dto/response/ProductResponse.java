@@ -5,6 +5,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Data
 @AllArgsConstructor
@@ -18,4 +19,6 @@ public class ProductResponse {
     Integer quantity;
     Boolean isActive;
     Category category;
+    String urlImage;
+    List<ProductSpecificationResponse> specifications;
 }

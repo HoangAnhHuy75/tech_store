@@ -27,6 +27,16 @@ public class ProductController {
                 .build());
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<ProductResponse>> findById(@PathVariable Integer id) {
+        ProductResponse product = productService.findById(id);
+        return ResponseEntity.ok(ApiResponse.<ProductResponse>builder()
+                .code(200)
+                .message("Lấy chi tiết sản phẩm thành công")
+                .result(product)
+                .build());
+    }
+
     @PostMapping
     public ResponseEntity<ApiResponse<ProductResponse>> createProduct(@RequestBody ProductRequest request){
         ProductResponse productResponse = productService.createProduct(request);

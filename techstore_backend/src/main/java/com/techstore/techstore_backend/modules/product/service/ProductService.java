@@ -1,9 +1,12 @@
 package com.techstore.techstore_backend.modules.product.service;
 
 
+import com.techstore.techstore_backend.modules.image.dto.response.ImageResponse;
+import com.techstore.techstore_backend.modules.image.service.ImageService;
 import com.techstore.techstore_backend.modules.product.dto.request.ProductRequest;
 import com.techstore.techstore_backend.modules.product.dto.request.ProductSpecificationRequest;
 import com.techstore.techstore_backend.modules.product.dto.response.ProductResponse;
+import com.techstore.techstore_backend.modules.product.dto.response.ProductSpecificationResponse;
 import com.techstore.techstore_backend.modules.category.entity.Category;
 import com.techstore.techstore_backend.modules.product.entity.Product;
 import com.techstore.techstore_backend.modules.product.entity.ProductSpecification;
@@ -29,6 +32,7 @@ public class ProductService {
     private final CategoryRepository categoryRepository;
     private final SpecificationRepository specificationRepository;
     private final ProductSpecificationRepository productSpecificationRepository;
+    private final ImageService imageService;
 
     public ProductResponse createProduct(ProductRequest request) {
         Category category = categoryRepository.findById(request.getCategoryId()).orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOT_EXIST));
@@ -90,14 +94,28 @@ public class ProductService {
         return mapToProductResponse(product);
     }
 
-    public ProductResponse mapToProductResponse(Product product){
+    public ProductResponse mapToProductResponse(Product product) {
+        ImageResponse image = null;
+        try {
+            image = imageService.getFirstImageByProductId(product.getId());
+        } catch (AppException e) {
+        }
         return ProductResponse.builder()
                 .id(product.getId())
                 .name(product.getName())
                 .price(product.getPrice())
                 .isActive(product.getIsActive())
                 .quantity(product.getQuantity())
+                .urlImage(image != null ? image.getUrlImage() : null)
                 .category(product.getCategory())
+                .specifications(productSpecificationRepository.findByProductId(product.getId()).stream()
+                        .map(item -> ProductSpecificationResponse.builder()
+                                .id(item.getSpecification().getId())
+                                .name(item.getSpecification().getName())
+                                .value(item.getValue())
+                                .unit(item.getSpecification().getUnit())
+                                .build())
+                        .toList())
                 .build();
     }
 }
