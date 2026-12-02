@@ -38,7 +38,7 @@ export default function CreateProductForm({ onCreated }: CreateProductFormProps)
 
     useEffect(() => {
         fetchCategoriesParent();
-    }, [])
+    }, [fetchCategoriesParent]);
 
     useEffect(() => {
         setValue("productSpecificationRequests", categorySpecifications.map((specification) => ({

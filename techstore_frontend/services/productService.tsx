@@ -1,26 +1,32 @@
 import apiClient from "@/lib/axios";
 
 export interface Product {
-    id: number;
-    name: string;
-    price: number | null;
-    quantity: number;
-    isActive: boolean;
+    id: number,
+    name: string,
+    price: number | null,
+    quantity: number,
+    isActive: boolean,
+    urlImage: string,
+    specifications?: ProductSpecification[],
     category: {
-        id: number;
-        name: string;
-        parent: {
-            id: number;
-            name: string;
-        } | null;
+        id: number,
+        name: string,
+        parent: {id: number, name: string} | null
     };
 }
 
-export interface ProductRequest {
+export interface ProductSpecification {
+    id: number;
     name: string;
-    price: number;
-    quantity: number;
-    categoryId: number;
+    value: string;
+    unit: string;
+}
+
+export interface ProductRequest {
+    name: string,
+    price: number,
+    quantity: number,
+    categoryId: number,
     productSpecificationRequests: {
         specificationId: number;
         value: string;
@@ -37,8 +43,13 @@ export const deleteProduct = async (id: number) => {
     return response.data;
 };
 
-export const findAll = async (): Promise<Product[]> => {
-    const response = await apiClient.get<{ result: Product[] }>("/products");
+export const findAll = async () => {
+    const response = await apiClient.get("/products");
+    return response.data.result;
+};
+
+export const findById = async (id: number): Promise<Product> => {
+    const response = await apiClient.get(`/products/${id}`);
     return response.data.result;
 };
 
