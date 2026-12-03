@@ -2,6 +2,7 @@ package com.techstore.techstore_backend.modules.campaign.controller;
 
 import com.techstore.techstore_backend.modules.campaign.dto.request.CampaignRequest;
 import com.techstore.techstore_backend.modules.campaign.dto.response.CampaignResponse;
+import com.techstore.techstore_backend.modules.campaign.enums.CampaignStatus;
 import com.techstore.techstore_backend.modules.campaign.service.CampaignService;
 import com.techstore.techstore_backend.shared.response.ApiResponse;
 import jakarta.validation.Valid;
@@ -55,6 +56,18 @@ public class CampaignController {
         return ResponseEntity.ok(ApiResponse.<CampaignResponse>builder()
                 .code(200)
                 .message("Cập nhật chiến dịch thành công")
+                .result(response)
+                .build());
+    }
+
+    @PutMapping("/{id}/status")
+    public ResponseEntity<ApiResponse<CampaignResponse>> updateStatus(
+            @PathVariable Integer id,
+            @RequestBody CampaignStatus status) {
+        CampaignResponse response = campaignService.updateStatus(id, status);
+        return ResponseEntity.ok(ApiResponse.<CampaignResponse>builder()
+                .code(200)
+                .message("Cập nhật trạng thái chiến dịch thành công")
                 .result(response)
                 .build());
     }

@@ -53,9 +53,14 @@ public class CampaignService {
         validateCampaignBudget(request.getBudget());
         campaign.setBudget(request.getBudget());
         campaign.setName(request.getName());
-        campaign.setStatus(request.getCampaignStatus());
         campaign.setStartTime(request.getStartTime());
         campaign.setEndTime(request.getEndTime());
+        return mapToCampaignResponse(campaignRepository.save(campaign));
+    }
+
+    public CampaignResponse updateStatus(Integer id, CampaignStatus status) {
+        Campaign campaign = campaignRepository.findById(id).orElseThrow(() -> new AppException(ErrorCode.CAMPAIGN_NOT_EXIST));
+        campaign.setStatus(status);
         return mapToCampaignResponse(campaignRepository.save(campaign));
     }
 
