@@ -41,3 +41,8 @@ export const findAll = async () => {
     const response = await apiClient.get("/campaigns");
     return response.data.result as CampaignResponse[];
 }
+
+export const findById = async (id: number): Promise<CampaignResponse> => {
+    const response = await apiClient.get(`/campaigns/${id}`);
+    return response.data.result as CampaignResponse;
+};
