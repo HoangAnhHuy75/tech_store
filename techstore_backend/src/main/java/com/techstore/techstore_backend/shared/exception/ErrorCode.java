@@ -32,6 +32,8 @@ public enum ErrorCode {
     RULE_START_TIME_INVALID(1013, "Thời gian bắt đầu của rule phải >= thời gian bắt đầu chiến dịch", HttpStatus.BAD_REQUEST),
     RULE_END_TIME_INVALID(1014, "Thời gian kết thúc của rule phải <= thời gian kết thúc chiến dịch", HttpStatus.BAD_REQUEST),
     RULE_TIME_INVALID(1015, "Thời gian kết thúc rule phải sau thời gian bắt đầu rule", HttpStatus.BAD_REQUEST),
+    RULE_START_TIME_PAST(1103, "Thời gian bắt đầu rule phải ở hiện tại hoặc tương lai", HttpStatus.BAD_REQUEST),
+    RULE_END_TIME_PAST(1104, "Thời gian kết thúc rule phải ở tương lai", HttpStatus.BAD_REQUEST),
 
     CAMPAIGN_NOT_EXIST(1019, "Chiến dịch không tồn tại", HttpStatus.BAD_REQUEST),
     CAMPAIGN_TIME_PAST(1020, "Thời gian start chiến dịch phải sau hiện tại", HttpStatus.BAD_REQUEST),
