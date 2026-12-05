@@ -5,7 +5,7 @@ import type { CartItem } from "@/services/cartService";
 const formatPrice = (price: number | null) =>
   price === null ? "Liên hệ" : `${price.toLocaleString("vi-VN")}₫`;
 
-export default function DetailView( {item} : { item: CartItem } ) {
+export default function DetailCart( {item} : { item: CartItem } ) {
   const { product, quantity } = item;
   const categoryName =
     product.category?.parent?.name ||
