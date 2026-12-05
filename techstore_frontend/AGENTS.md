@@ -99,7 +99,7 @@ Nếu yêu cầu chưa rõ ràng hoặc có sự mâu thuẫn với cách triể
 - Đảm bảo mã nguồn Frontend tương thích với API thực tế của Backend.
 - Luôn ưu tiên cách triển khai hiện có của dự án, trừ khi có lý do hợp lý để thay đổi.
 8. Quy tắc sử dụng các tệp mẫu
-Các tệp useCategory.tsx, category.tsx và categoryService.tsx được cung cấp làm ví dụ về quy ước và cách triển khai của dự án, không phải khuôn mẫu bắt buộc phải sao chép hoàn toàn.
+Các tệp useCampaign.tsx (trong thư mục /hooks), page.tsx (trong thư mục /admin/campaign), campaignService.tsx (trong thư mục services), campaignForm.tsx (trong thư mục /components) được cung cấp làm ví dụ về quy ước và cách triển khai của dự án, không phải khuôn mẫu bắt buộc phải sao chép hoàn toàn.
 - Tuân theo cách tổ chức và phong cách lập trình trong các tệp mẫu khi phù hợp.
 - Điều chỉnh cách triển khai theo yêu cầu cụ thể của từng chức năng.
 - Không cố ép một cách triển khai có sẵn vào chức năng cần một giải pháp khác.

@@ -83,13 +83,13 @@ public class CampaignService {
         }
     }
 
-    private void validateCampaignBudget(BigDecimal budget) {
+    public void validateCampaignBudget(BigDecimal budget) {
         if (budget.compareTo(BigDecimal.ZERO) <= 0) {
             throw new AppException(ErrorCode.CAMPAIGN_BUDGET_INVALID);
         }
     }
 
-    private CampaignResponse mapToCampaignResponse(Campaign campaign) {
+    public CampaignResponse mapToCampaignResponse(Campaign campaign) {
         return CampaignResponse.builder()
                 .id(campaign.getId())
                 .name(campaign.getName())

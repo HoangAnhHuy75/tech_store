@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Pencil, Plus } from "lucide-react";
+import Link from "next/link";
+import { Eye, Pencil, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import useCampaign from "@/hooks/useCampaign";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -103,6 +104,17 @@ export default function Campaign() {
                                     {formatDate(campaign.endTime)}
                                 </td>
                                 <td className="px-4 py-3 text-center">
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        title="Xem chi tiết chiến dịch"
+                                        aria-label={`Xem chi tiết chiến dịch ${campaign.name}`}
+                                        asChild
+                                    >
+                                        <Link href={`/admin/campaign/${campaign.id}`}>
+                                            <Eye className="h-4 w-4" />
+                                        </Link>
+                                    </Button>
                                     <Button
                                         onClick={() => { setSelectCampaign(campaign); setOpenForm(true) }}
                                         type="button"

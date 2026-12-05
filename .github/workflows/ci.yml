@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+jobs:
+  frontend:
+    name: Frontend checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: techstore_frontend
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: techstore_frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Generate Next.js types
+        run: npx next typegen
+
+      - name: Check TypeScript
+        run: npx tsc --noEmit
+
+      - name: Build frontend
+        run: npm run build
+
+  backend:
+    name: Backend compile
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: techstore_backend
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+          cache-dependency-path: techstore_backend/pom.xml
+
+      - name: Compile backend
+        run: mvn --batch-mode --no-transfer-progress package -DskipTests
