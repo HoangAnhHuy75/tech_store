@@ -6,12 +6,11 @@ import Header from "@/components/shared/header";
 import Footer from "@/components/shared/footer";
 import useCart from "@/hooks/useCart";
 import { useEffect } from "react";
-import DetailView from "@/components/cart/detailView";
+import DetailCart from "@/components/cart/detailCart";
 import type { CartItem } from "@/services/cartService";
 import {
     Dialog,
     DialogContent,
-    DialogDescription,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
@@ -119,7 +118,7 @@ export default function Cart() {
                     <DialogHeader>
                         <DialogTitle>Chi tiết sản phẩm trong giỏ hàng</DialogTitle>
                     </DialogHeader>
-                    {selectedItem && <DetailView item={selectedItem} />}
+                    {selectedItem && <DetailCart item={selectedItem} />}
                 </DialogContent>
             </Dialog>
 
