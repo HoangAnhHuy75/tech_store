@@ -1,5 +1,6 @@
 package com.techstore.techstore_backend.modules.rule.dto.response;
 
+import com.techstore.techstore_backend.modules.campaign.dto.response.CampaignResponse;
 import com.techstore.techstore_backend.modules.campaign.entity.Campaign;
 import com.techstore.techstore_backend.modules.rule.enums.RuleStatus;
 import com.techstore.techstore_backend.modules.rule.enums.RuleType;
@@ -19,7 +20,7 @@ import java.util.Map;
 public class RuleResponse {
     Integer id;
     String name;
-    Campaign campaign;
+    CampaignResponse campaign;
     RuleType ruleType;
     BigDecimal value;
     BigDecimal maxDiscountValue;

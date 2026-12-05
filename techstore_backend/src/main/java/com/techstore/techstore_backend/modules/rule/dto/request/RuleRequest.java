@@ -39,11 +39,9 @@ public class RuleRequest {
     BigDecimal minOrderValue;
 
     @NotNull(message = "Thời gian bắt đầu không được để trống")
-    @FutureOrPresent(message = "Thời gian bắt đầu phải ở hiện tại hoặc tương lai")
     LocalDateTime startTime;
 
     @NotNull(message = "Thời gian kết thúc không được để trống")
-    @Future(message = "Thời gian kết thúc phải ở tương lai")
     LocalDateTime endTime;
 
     Map<String, Object> payload;
