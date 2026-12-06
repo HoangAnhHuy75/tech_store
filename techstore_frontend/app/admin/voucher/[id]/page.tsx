@@ -6,7 +6,21 @@ import Link from "next/link";
 import { ArrowLeft, Power } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { VoucherStatus, updateStatus as updateVoucherStatus } from "@/services/voucherService";
+import {
+    AlertDialog,
+    AlertDialogContent,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogCancel,
+} from "@/components/ui/alert-dialog";
+
+import {
+    VoucherStatus,
+    updateStatus as updateVoucherStatus
+} from "@/services/voucherService";
+
 import useVoucher from "@/hooks/useVoucher";
 
 const voucherStatusLabels: Record<VoucherStatus, string> = {
@@ -29,7 +43,10 @@ export default function VoucherDetailPage(props: PageProps<"/admin/voucher/[id]"
     const { id } = use(props.params);
 
     const { voucher, fetchVoucher } = useVoucher();
+
     const [isUpdating, setIsUpdating] = useState(false);
+    const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+    const [errorMessage, setErrorMessage] = useState("");
 
     useEffect(() => {
         fetchVoucher(Number(id));
@@ -38,26 +55,21 @@ export default function VoucherDetailPage(props: PageProps<"/admin/voucher/[id]"
     const handleToggleStatus = async () => {
         if (!voucher || isUpdating) return;
 
-        const isActive = voucher.status === VoucherStatus.ACTIVE;
-
-        const confirmed = window.confirm(
-            isActive
-                ? "Bạn có chắc chắn muốn vô hiệu hóa Voucher này không?"
-                : "Bạn có chắc chắn muốn kích hoạt lại Voucher này không?"
-        );
-
-        if (!confirmed) return;
-
-        const newStatus = isActive ? VoucherStatus.DISABLED : VoucherStatus.ACTIVE;
+        const newStatus = voucher.status === VoucherStatus.ACTIVE
+            ? VoucherStatus.DISABLED
+            : VoucherStatus.ACTIVE;
 
         try {
             setIsUpdating(true);
+            setErrorMessage("");
 
             await updateVoucherStatus(voucher.id, newStatus);
             await fetchVoucher(voucher.id);
+
+            setIsConfirmOpen(false);
         } catch (error) {
             console.error("Không thể cập nhật trạng thái Voucher:", error);
-            alert("Cập nhật trạng thái Voucher thất bại.");
+            setErrorMessage("Cập nhật trạng thái Voucher thất bại. Vui lòng thử lại.");
         } finally {
             setIsUpdating(false);
         }
@@ -82,7 +94,9 @@ export default function VoucherDetailPage(props: PageProps<"/admin/voucher/[id]"
 
     const usedQuantity = voucher.quantity - voucher.quantityRemain;
 
-    const usagePercentage = voucher.quantity > 0 ? (usedQuantity / voucher.quantity) * 100 : 0;
+    const usagePercentage = voucher.quantity > 0
+        ? (usedQuantity / voucher.quantity) * 100
+        : 0;
 
     return (
         <div className="min-h-full bg-slate-50 p-4 sm:p-6">
@@ -123,15 +137,16 @@ export default function VoucherDetailPage(props: PageProps<"/admin/voucher/[id]"
                                     className="cursor-pointer"
                                     type="button"
                                     variant={voucher.status === VoucherStatus.ACTIVE ? "destructive" : "outline"}
-                                    onClick={handleToggleStatus}
+                                    onClick={() => {
+                                        setErrorMessage("");
+                                        setIsConfirmOpen(true);
+                                    }}
                                     disabled={isUpdating}
                                 >
                                     <Power className="mr-2 h-4 w-4" />
-                                    {isUpdating
-                                        ? "Đang cập nhật..."
-                                        : voucher.status === VoucherStatus.ACTIVE
-                                            ? "Vô hiệu hóa"
-                                            : "Kích hoạt lại"}
+                                    {voucher.status === VoucherStatus.ACTIVE
+                                        ? "Vô hiệu hóa"
+                                        : "Kích hoạt lại"}
                                 </Button>
                             )}
                         </div>
@@ -214,6 +229,57 @@ export default function VoucherDetailPage(props: PageProps<"/admin/voucher/[id]"
                     </div>
                 </section>
             </div>
+
+            {/* Dialog xác nhận cập nhật trạng thái */}
+            <AlertDialog
+                open={isConfirmOpen}
+                onOpenChange={(open) => {
+                    if (!isUpdating) {
+                        setIsConfirmOpen(open);
+
+                        if (!open) {
+                            setErrorMessage("");
+                        }
+                    }
+                }}
+            >
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>
+                            {voucher.status === VoucherStatus.ACTIVE
+                                ? "Vô hiệu hóa Voucher?"
+                                : "Kích hoạt lại Voucher?"}
+                        </AlertDialogTitle>
+
+                        <AlertDialogDescription>
+                            {voucher.status === VoucherStatus.ACTIVE
+                                ? "Bạn có chắc chắn muốn vô hiệu hóa Voucher này không? Người dùng sẽ không thể sử dụng Voucher."
+                                : "Bạn có chắc chắn muốn kích hoạt lại Voucher này không? Người dùng sẽ có thể sử dụng Voucher."}
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+
+                    {errorMessage && (
+                        <p className="text-sm text-red-600">
+                            {errorMessage}
+                        </p>
+                    )}
+
+                    <AlertDialogFooter>
+                        <AlertDialogCancel disabled={isUpdating}>
+                            Hủy
+                        </AlertDialogCancel>
+
+                        <Button
+                            type="button"
+                            variant={voucher.status === VoucherStatus.ACTIVE ? "destructive" : "default"}
+                            onClick={handleToggleStatus}
+                            disabled={isUpdating}
+                        >
+                            {isUpdating ? "Đang cập nhật..." : "Xác nhận"}
+                        </Button>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </div>
     );
 }
