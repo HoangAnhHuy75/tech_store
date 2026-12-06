@@ -16,5 +16,5 @@ export default function useRule() {
     }, []);
 
 
-    return { rules, fetchRules };
+    return { rules, fetchRules, setRules };
 }

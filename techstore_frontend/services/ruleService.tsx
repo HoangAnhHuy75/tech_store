@@ -60,7 +60,11 @@ export const updateStatus = async (id: number, status: RuleStatus) => {
 }
 
 export const findRuleByCampaignId = async (id: number) => {
-    const response = await apiClient.get("/rules");
-    const rules = response.data.result as RuleResponse[];
+    const rules = await findAllRules();
     return rules.filter((rule) => rule.campaign.id === id && !rule.isDelete);
+}
+
+export const findAllRules = async () => {
+    const response = await apiClient.get("/rules");
+    return response.data.result as RuleResponse[];
 }

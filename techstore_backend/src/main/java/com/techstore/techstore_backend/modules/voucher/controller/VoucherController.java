@@ -3,6 +3,7 @@ package com.techstore.techstore_backend.modules.voucher.controller;
 import com.techstore.techstore_backend.modules.voucher.dto.request.VoucherCreateRequest;
 import com.techstore.techstore_backend.modules.voucher.dto.request.VoucherUpdateRequest;
 import com.techstore.techstore_backend.modules.voucher.dto.response.VoucherResponse;
+import com.techstore.techstore_backend.modules.voucher.enums.VoucherStatus;
 import com.techstore.techstore_backend.modules.voucher.service.VoucherService;
 import com.techstore.techstore_backend.shared.response.ApiResponse;
 import lombok.RequiredArgsConstructor;
@@ -37,6 +38,16 @@ public class VoucherController {
                 .build());
     }
 
+    @GetMapping("/active")
+    public ResponseEntity<ApiResponse<List<VoucherResponse>>> findActiveOffers() {
+        List<VoucherResponse> response = voucherService.findActiveOffers();
+        return ResponseEntity.ok(ApiResponse.<List<VoucherResponse>>builder()
+                .code(200)
+                .message("Lấy danh sách voucher đang áp dụng thành công")
+                .result(response)
+                .build());
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<VoucherResponse>> findById(@PathVariable Integer id) {
         VoucherResponse response = voucherService.findById(id);
@@ -48,11 +59,21 @@ public class VoucherController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ApiResponse<VoucherResponse>> update(@PathVariable Integer id, @RequestBody VoucherUpdateRequest request) {
+    public ResponseEntity<ApiResponse<VoucherResponse>> updateVoucher(@PathVariable Integer id, @RequestBody VoucherUpdateRequest request) {
         VoucherResponse response = voucherService.updateVoucher(id, request);
         return ResponseEntity.ok(ApiResponse.<VoucherResponse>builder()
                 .code(200)
                 .message("Cập nhật voucher thành công")
+                .result(response)
+                .build());
+    }
+
+    @PutMapping("/{id}/status")
+    public ResponseEntity<ApiResponse<VoucherResponse>> updateStatus(@PathVariable Integer id, @RequestBody VoucherStatus status) {
+        VoucherResponse response = voucherService.updateStatus(id, status);
+        return ResponseEntity.ok(ApiResponse.<VoucherResponse>builder()
+                .code(200)
+                .message("Cập nhật trạng thái voucher thành công")
                 .result(response)
                 .build());
     }
