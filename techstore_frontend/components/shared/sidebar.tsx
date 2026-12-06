@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRouter } from "next/navigation";
-import { Home, Tags, Package, Settings, Users, ShoppingCart, LogOut, MessageCircle, Megaphone } from "lucide-react";
+import { Home, Tags, Package, Settings, Users, Ticket, ShoppingCart, LogOut, MessageCircle, Megaphone } from "lucide-react";
 import { logoutUser } from "@/services/authService";
 
 const menuGroups = [
@@ -12,9 +12,10 @@ const menuGroups = [
         items: [
             { href: "/admin", label: "Trang chủ", icon: Home },
             { href: "/admin/category", label: "Loại sản phẩm", icon: Tags },
+            { href: "/admin/specification", label: "Thông số kỹ thuật", icon: Settings },
             { href: "/admin/product", label: "Sản phẩm", icon: Package },
             { href: "/admin/campaign", label: "Chiến dịch", icon: Megaphone },
-            { href: "/admin/specification", label: "Thông số kỹ thuật", icon: Settings },
+            { href: "/admin/voucher", label: "Voucher giảm giá", icon: Ticket },
         ],
     },
     {

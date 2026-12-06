@@ -1,11 +1,14 @@
 package com.techstore.techstore_backend.modules.voucher.service;
 
 import com.techstore.techstore_backend.modules.rule.entity.Rule;
+import com.techstore.techstore_backend.modules.rule.enums.RuleStatus;
 import com.techstore.techstore_backend.modules.rule.repository.RuleRepository;
+import com.techstore.techstore_backend.modules.campaign.enums.CampaignStatus;
 import com.techstore.techstore_backend.modules.voucher.dto.request.VoucherCreateRequest;
 import com.techstore.techstore_backend.modules.voucher.dto.request.VoucherUpdateRequest;
 import com.techstore.techstore_backend.modules.voucher.dto.response.VoucherResponse;
 import com.techstore.techstore_backend.modules.voucher.entity.Voucher;
+import com.techstore.techstore_backend.modules.voucher.enums.VoucherStatus;
 import com.techstore.techstore_backend.modules.voucher.repository.VoucherRepository;
 import com.techstore.techstore_backend.shared.exception.AppException;
 import com.techstore.techstore_backend.shared.exception.ErrorCode;
@@ -37,6 +40,28 @@ public class VoucherService {
 
     public List<VoucherResponse> findAll() {
         return voucherRepository.findAll().stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
+    public VoucherResponse updateStatus(Integer id,VoucherStatus status){
+        Voucher voucher = voucherRepository.findById(id).orElseThrow(() -> new AppException(ErrorCode.USER_VOUCHER_NOT_EXIST));
+        voucher.setStatus(status);
+        return mapToResponse(voucherRepository.save(voucher));
+    }
+
+    public List<VoucherResponse> findActiveOffers() {
+        return voucherRepository.findAll().stream()
+                .filter(voucher -> voucher.getStatus() == VoucherStatus.ACTIVE)
+                .filter(voucher -> {
+                    Rule rule = voucher.getRule();
+                    return rule != null &&
+                            rule.getStatus() == RuleStatus.ACTIVE &&
+                            !rule.getIsDeleted() &&
+                            rule.getCampaign() != null &&
+                            rule.getCampaign().getStatus() == CampaignStatus.ACTIVE &&
+                            !rule.getCampaign().isDeleted();
+                })
                 .map(this::mapToResponse)
                 .toList();
     }
@@ -75,6 +100,10 @@ public class VoucherService {
     private VoucherResponse mapToResponse(Voucher voucher) {
         return VoucherResponse.builder()
                 .id(voucher.getId())
+                .ruleId(voucher.getRule().getId())
+                .ruleName(voucher.getRule().getName())
+                .campaignName(voucher.getRule().getCampaign().getName())
+                .ruleType(voucher.getRule().getRuleType())
                 .quantity(voucher.getQuantity())
                 .quantityRemain(voucher.getQuantityRemain())
                 .status(voucher.getStatus())
