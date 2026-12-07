@@ -20,7 +20,7 @@ public class UserVoucherController {
     @PostMapping
     public ResponseEntity<ApiResponse<UserVoucherResponse>> create(
             @Valid @RequestBody UserVoucherRequest request) {
-        UserVoucherResponse response = userVoucherService.create(request);
+        UserVoucherResponse response = userVoucherService.claimVoucher(request);
         return ResponseEntity.ok(
                 ApiResponse.<UserVoucherResponse>builder()
                         .code(201)

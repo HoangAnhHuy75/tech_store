@@ -8,6 +8,7 @@ import com.techstore.techstore_backend.modules.user.repository.UserRepository;
 import com.techstore.techstore_backend.modules.user.repository.UserVoucherRepository;
 import com.techstore.techstore_backend.modules.voucher.entity.Voucher;
 import com.techstore.techstore_backend.modules.voucher.repository.VoucherRepository;
+import com.techstore.techstore_backend.modules.voucher.service.VoucherService;
 import com.techstore.techstore_backend.shared.exception.AppException;
 import com.techstore.techstore_backend.shared.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
@@ -24,8 +25,9 @@ public class UserVoucherService {
     private final UserVoucherRepository userVoucherRepository;
     private final UserRepository userRepository;
     private final VoucherRepository voucherRepository;
+    private final VoucherService voucherService;
 
-    public UserVoucherResponse create(UserVoucherRequest request) {
+    public UserVoucherResponse claimVoucher(UserVoucherRequest request) {
         User user = getUser();
         Voucher voucher = getVoucher(request.getVoucherId());
         if (userVoucherRepository.existsByUserIdAndVoucherId(user.getId(), voucher.getId())) {
@@ -53,10 +55,17 @@ public class UserVoucherService {
         return voucherRepository.findById(voucherId).orElseThrow(() -> new AppException(ErrorCode.VOUCHER_NOT_EXIST));
     }
 
+    public List<UserVoucherResponse> findUserVoucherByUserId(Integer id) {
+        List<UserVoucher> userVouchers = userVoucherRepository.findByUserId(id);
+        return userVouchers.stream()
+                .map(this::mapToUserVoucherResponse)
+                .toList();
+    }
+
     public UserVoucherResponse mapToUserVoucherResponse(UserVoucher userVoucher) {
         return UserVoucherResponse.builder()
                 .id(userVoucher.getId())
-                .voucher(userVoucher.getVoucher())
+                .voucher(voucherService.mapToResponse(userVoucher.getVoucher()))
                 .collectedAt(userVoucher.getCollectedAt())
                 .status(userVoucher.getStatus())
                 .build();
