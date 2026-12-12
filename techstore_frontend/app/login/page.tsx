@@ -7,13 +7,13 @@ export default function LoginPage() {
     return (
         <div className="h-screen w-screen flex justify-center items-center bg-slate-100">
             <div className="sm:shadow-xl sm:w-100  p-8 bg-white rounded-xl">
-                <h1 className="font-semibold flex justify-center text-3xl">Welcome back</h1>
-                <p className="text-sm flex justify-center opacity-50">Enter your credentials to access your account</p>
+                <h1 className="font-semibold flex justify-center text-3xl">Chào mừng bạn trở lại</h1>
+                <p className="text-sm flex justify-center opacity-50">Hãy nhập tài khoản mật khẩu để truy cập vào hệ thống</p>
                 <LoginForm/>
                 <p className="text-center">
-                    Need to create account?{' '}
+                    Bạn chưa có tài khoản?{' '}
                     <Link className="text-indigo-500 hover:underline" href="/register">
-                        Create Account
+                        Tạo tài khoản
                     </Link>{' '}
                 </p>
             </div>

@@ -6,16 +6,16 @@ export default function RegisterPage() {
     <div className="h-screen w-screen flex justify-center items-center bg-slate-100">
       <div className="sm:shadow-xl sm:w-100 p-8 bg-white rounded-xl">
 
-        <h1 className="font-semibold flex justify-center text-3xl">Create an account</h1>
+        <h1 className="font-semibold flex justify-center text-3xl">Tạo tài khoản</h1>
 
-        <p className="text-sm flex justify-center opacity-50 mt-1">Enter your details below to create your account</p>
+        <p className="text-sm flex justify-center opacity-50 mt-1">Nhập thông tin bên dưới để tạo tài khoản</p>
 
         <RegisterForm />
 
         <p className="text-center text-sm">
-          Already have an account?{" "}
+          Bạn đã có tài khoản?{" "}
           <Link className="text-indigo-500 hover:underline" href="/login">
-            Login
+            Đăng nhập
           </Link>
         </p>
 

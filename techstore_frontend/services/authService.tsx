@@ -53,5 +53,6 @@ export const logoutUser = async () => {
     await apiClient.post("/auth/logout", { token });
   } finally {
     useAuthStore.getState().clearAuth();
+    localStorage.removeItem("techstore-cart-items");
   }
 };

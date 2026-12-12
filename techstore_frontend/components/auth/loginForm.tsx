@@ -35,7 +35,7 @@ export default function LoginForm() {
     return (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 my-5">
             <div className="space-y-1">
-                <Label>Username</Label>
+                <Label>Tài khoản</Label>
                 <Input {...register('username')} type="text" placeholder="Enter your username" />
                 {
                     errors.username && (
@@ -44,7 +44,7 @@ export default function LoginForm() {
                 }
             </div>
             <div className="space-y-1">
-                <Label>Password</Label>
+                <Label>Mật khẩu</Label>
                 <Input {...register('password')} type="password" placeholder="Enter your password" />
                 {
                     errors.password && (
@@ -55,9 +55,9 @@ export default function LoginForm() {
             <div className="justify-between flex items-center">
                 <div className="flex items-center space-x-2">
                     <Checkbox id="remember" />
-                    <Label className="opacity-50 text-sm" htmlFor="remember">Remember me</Label>
+                    <Label className="opacity-50 text-sm" htmlFor="remember">Nhớ mật khẩu</Label>
                 </div>
-                <a href="" className="opacity-50 text-sm">Forgot password?</a>
+                <a href="" className="opacity-50 text-sm">Quên mật khẩu?</a>
             </div>
             <div>
                 <Button disabled={isSubmitting} type='submit' className='w-full'>{isSubmitting ? "Đang đăng nhập ..." : "Đăng nhập"}</Button>
