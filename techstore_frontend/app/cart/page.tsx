@@ -1,124 +1,206 @@
+
 "use client";
 
-import Link from "next/link";
-import { useState } from "react";
+import { TicketPercent, Truck, Wallet } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Header from "@/components/shared/header";
 import Footer from "@/components/shared/footer";
 import useCart from "@/hooks/useCart";
-import { useEffect } from "react";
 import DetailCart from "@/components/cart/detailCart";
-import type { CartItem } from "@/services/cartService";
+import { formatPrice } from "@/lib/utils";
+import InfoReciever from "@/components/cart/infoReciever";
+import { removeCartItem, updateCartItemQuantity, type CartItem } from "@/services/cartService";
 import {
     Dialog,
     DialogContent,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-
-const formatPrice = (price: number | null) =>
-    price === null ? "Liên hệ" : `${price.toLocaleString("vi-VN")}₫`;
+import useUserVoucher from "@/hooks/useUserVoucher";
+import ListVoucher from "@/components/cart/listVoucher";
+import { useAuthStore } from "@/stores/authStore";
+import useUser from "@/hooks/useUser";
+import { toast } from "sonner";
+import useOrder from "@/hooks/useOrder";
+import { UserVoucherResponse } from "@/services/uservoucherService";
+import { createOrder } from "@/services/orderService";
+import ViewCart from "@/components/cart/viewCart";
+import OrderSummary from "@/components/cart/orderSummary";
 
 export default function Cart() {
     const { items, getCartItems } = useCart();
+    const { userVouchers, fetchUserVoucherByUserId } = useUserVoucher();
+    const router = useRouter();
+    const { previewOrder, fetchPreviewOrder } = useOrder();
+    const [selectedVoucherId, setSelectedVoucherId] = useState<number | null>(null);
+    const token = useAuthStore((state) => state.token);
+    const { currentUser, fetchCurrentUser } = useUser();
     const [selectedItem, setSelectedItem] = useState<CartItem | null>(null);
+    const [paymentMethod, setPaymentMethod] = useState<"COD" | "SEPAY">("COD");
+    const [isVoucherOpen, setIsVoucherOpen] = useState(false);
+    const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
 
     useEffect(() => {
         getCartItems();
-    }, [getCartItems]);
+        if (token != null) {
+            fetchCurrentUser();
+        }
+    }, [getCartItems, fetchCurrentUser, token]);
 
-    console.log("cart items :", items)
+    const totalPrice = items.reduce((total, item) => {
+        return total + (item.product.price ?? 0) * item.quantity;
+    }, 0);
+
+    const handleOpenVoucherModal = () => {
+        if (!token || !currentUser) {
+            toast.error("Hãy đăng nhập để xem danh sách voucher của bạn");
+            return;
+        }
+        setIsVoucherOpen(true);
+        fetchUserVoucherByUserId(currentUser.id);
+    };
+
+    const handleSelectVoucher = async (item: UserVoucherResponse) => {
+        await fetchPreviewOrder({
+            voucherId: item.voucher.id,
+            items: items.map((cartItem) => ({
+                productId: cartItem.product.id,
+                quantity: cartItem.quantity
+            }))
+        });
+        setSelectedVoucherId(item.voucher.id);
+        setIsVoucherOpen(false);
+    };
+
+    const handleCheckout = async () => {
+        if (paymentMethod !== "SEPAY") {
+            toast.info("Luồng thanh toán COD chưa được tích hợp.");
+            return;
+        }
+        if (!token) {
+            toast.error("Hãy đăng nhập để tiến hành thanh toán.");
+            return;
+        }
+        setIsSubmittingOrder(true);
+        try {
+            const order = await createOrder({
+                voucherId: selectedVoucherId ?? undefined,
+                items: items.map((item) => ({
+                    productId: item.product.id,
+                    quantity: item.quantity,
+                })),
+            });
+            sessionStorage.setItem(`sepay-order-${order.id}`, JSON.stringify(order));
+            router.push(`/payment/sepay/${order.id}`);
+        } catch {
+            toast.error("Không thể tạo đơn hàng. Vui lòng thử lại.");
+        } finally {
+            setIsSubmittingOrder(false);
+        }
+    };
+
+    // Trong Cart.tsx
+    const refreshPreviewIfVoucherSelected = async (nextItems: CartItem[]) => {
+        if (selectedVoucherId == null) return;
+        if (nextItems.length === 0) {
+            setSelectedVoucherId(null);
+            return;
+        }
+        await fetchPreviewOrder({
+            voucherId: selectedVoucherId,
+            items: nextItems.map((cartItem) => ({
+                productId: cartItem.product.id,
+                quantity: cartItem.quantity,
+            })),
+        });
+    };
+
+    const handleChangeQuantity = async (item: CartItem, nextQuantity: number) => {
+        if (nextQuantity < 1) return;
+        const maxQty = item.product.quantity ?? nextQuantity;
+        if (nextQuantity > maxQty) {
+            toast.warning(`Số lượng tối đa còn lại là ${maxQty}`);
+            return;
+        }
+        const updatedItems = updateCartItemQuantity(item.product.id, nextQuantity);
+        getCartItems();
+        await refreshPreviewIfVoucherSelected(updatedItems);
+    };
+
+    const handleRemoveItem = async (productId: number | string) => {
+        const updatedItems = removeCartItem(productId);
+        getCartItems();
+        if (selectedItem?.product.id === productId) {
+            setSelectedItem(null);
+        }
+        await refreshPreviewIfVoucherSelected(updatedItems);
+        toast.success("Đã xóa sản phẩm khỏi giỏ hàng");
+    };
 
     return (
         <div className="min-h-screen bg-slate-50">
             <Header />
+
             <main className="mx-auto min-h-[60vh] max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-                <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
-                    <h1 className="mb-6 text-center text-2xl font-bold text-slate-900">
-                        Giỏ hàng của bạn
-                    </h1>
 
-                    <div className="overflow-x-auto">
-                        <table className="w-full min-w-[720px] border-collapse text-center">
-                            <thead>
-                                <tr className="border-b border-slate-200 bg-slate-50 text-sm text-slate-600">
-                                    <th scope="col" className="px-4 py-3 font-semibold">
-                                        STT
-                                    </th>
-                                    <th scope="col" className="px-4 py-3 font-semibold">
-                                        Loại sản phẩm
-                                    </th>
-                                    <th scope="col" className="px-4 py-3 font-semibold">
-                                        Tên sản phẩm
-                                    </th>
-                                    <th scope="col" className="px-4 py-3 font-semibold">
-                                        Số lượng
-                                    </th>
-                                    <th scope="col" className="px-4 py-3 font-semibold">
-                                        Giá
-                                    </th>
-                                    <th scope="col" className="px-4 py-3 font-semibold">
-                                        Xem chi tiết sản phẩm
-                                    </th>
-                                </tr>
-                            </thead>
+                <h1 className="mb-8 text-center text-2xl font-bold text-slate-900">
+                    Giỏ hàng của bạn
+                </h1>
 
-                            <tbody className="divide-y divide-slate-100">
-                                {items.length > 0 ? (
-                                    items.map((item, index) => (
-                                        <tr key={item.product.id} className="text-sm text-slate-700">
-                                            <td className="px-4 py-4">{index + 1}</td>
-                                            <td className="px-4 py-4">
-                                                {item.product.category?.parent?.name ||
-                                                    item.product.category?.name ||
-                                                    "Chưa phân loại"}
-                                            </td>
-                                            <td className="px-4 py-4 font-medium text-slate-900">
-                                                {item.product.name}
-                                            </td>
-                                            <td className="px-4 py-4 font-semibold text-blue-600">
-                                                {item.quantity}
-                                            </td>
-                                            <td className="px-4 py-4">
-                                                {formatPrice(item.product.price)}
-                                            </td>
-                                        <td className="px-4 py-4">
-                                            <button
-                                                type="button"
-                                                onClick={() => setSelectedItem(item)}
-                                                className="font-semibold text-blue-600 hover:text-blue-700"
-                                            >
-                                                Xem chi tiết
-                                            </button>
-                                            </td>
-                                        </tr>
-                                    ))
-                                ) : (
-                                    <tr>
-                                        <td colSpan={6} className="px-4 py-12 text-center text-slate-500">
-                                            Giỏ hàng chưa có sản phẩm.{" "}
-                                            <Link href="/" className="font-semibold text-blue-600 hover:text-blue-700">
-                                                Tiếp tục mua sắm
-                                            </Link>
-                                        </td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
+                <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+                    <div className="min-w-0 space-y-6 lg:col-span-2">
+                        {/* Bảng danh sách sản phẩm */}
+                        <ViewCart items={items} onChangeQuantity={handleChangeQuantity} onRemoveItem={handleRemoveItem} onViewItem={setSelectedItem} />
+                        <InfoReciever onSubmit={handleCheckout} />
                     </div>
-                </section>
+
+
+                    {/* Tóm tắt đơn hàng */}
+                    <OrderSummary
+                        totalPrice={previewOrder?.totalPrice ?? totalPrice}
+                        discount={previewOrder?.discount ?? 0}
+                        finalPrice={previewOrder?.finalPrice ?? totalPrice}
+                        paymentMethod={paymentMethod}
+                        onPaymentMethodChange={setPaymentMethod}
+                        onOpenVoucher={handleOpenVoucherModal}
+                        isSubmittingOrder={isSubmittingOrder}
+                        isCartEmpty={items.length === 0}
+                        onCheckout={() => {
+                            const form = document.getElementById("receiver-info-form") as HTMLFormElement | null;
+                            form?.requestSubmit();
+                        }}
+                    />
+
+                </div>
             </main>
 
-            <Dialog
-                open={selectedItem !== null}
-                onOpenChange={(isOpen) => {
-                    if (!isOpen) setSelectedItem(null);
-                }}
-            >
-                <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] sm:max-w-3xl overflow-y-auto">
+            {/* Chi tiết sản phẩm */}
+            <Dialog open={selectedItem !== null} onOpenChange={(isOpen) => {
+                if (!isOpen) setSelectedItem(null);
+            }}>
+                <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] overflow-y-auto sm:max-w-3xl">
                     <DialogHeader>
-                        <DialogTitle>Chi tiết sản phẩm trong giỏ hàng</DialogTitle>
+                        <DialogTitle>
+                            Chi tiết sản phẩm trong giỏ hàng
+                        </DialogTitle>
                     </DialogHeader>
                     {selectedItem && <DetailCart item={selectedItem} />}
+                </DialogContent>
+            </Dialog>
+
+            {/* Modal danh sách voucher */}
+            <Dialog open={isVoucherOpen} onOpenChange={setIsVoucherOpen}>
+                <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] overflow-y-auto sm:max-w-3xl">
+                    <DialogHeader>
+                        <DialogTitle className="text-center">
+                            Danh sách voucher của bạn
+                        </DialogTitle>
+                    </DialogHeader>
+                    {userVouchers && <ListVoucher
+                        list={userVouchers}
+                        onSubmit={handleSelectVoucher}
+                    />}
                 </DialogContent>
             </Dialog>
 
