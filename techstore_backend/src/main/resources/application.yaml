@@ -33,3 +33,7 @@ cloudinary:
   cloud-name: ${CLOUDINARY_CLOUD_NAME:dnniedh2d}
   api-key: ${CLOUDINARY_API_KEY:821269299376188}
   api-secret: ${CLOUDINARY_API_SECRET:AF-gW8iwLA57Ssqpf7D0uY9bu0c}
+
+sepay:
+  webhook:
+    api-key: "techstore_sepay_200405#"
