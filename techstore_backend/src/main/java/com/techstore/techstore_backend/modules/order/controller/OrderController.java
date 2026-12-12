@@ -60,15 +60,13 @@ public class OrderController {
                         .build());
     }
 
-    @GetMapping("/filter")
-    public ResponseEntity<ApiResponse<List<OrderResponse>>> filterByTime(
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
-        List<OrderResponse> response = orderService.filterByTime(startDate, endDate);
+    @PostMapping("/preview")
+    public ResponseEntity<ApiResponse<OrderResponse>> previewOrder(@RequestBody OrderRequest request){
+        OrderResponse response = orderService.previewOrder(request);
         return ResponseEntity.ok(
-                ApiResponse.<List<OrderResponse>>builder()
+                ApiResponse.<OrderResponse>builder()
                         .code(200)
-                        .message("Lọc đơn hàng theo thời gian thành công")
+                        .message("Sử dụng voucher thành công")
                         .result(response)
                         .build());
     }

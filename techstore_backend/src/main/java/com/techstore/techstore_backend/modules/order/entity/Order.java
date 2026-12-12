@@ -47,7 +47,7 @@ public class Order {
     @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
-    OrderStatus status = OrderStatus.SUCCESS;
+    OrderStatus status = OrderStatus.PENDING;
 
     @Builder.Default
     @Column(name = "is_deleted", nullable = false)
