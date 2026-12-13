@@ -28,13 +28,13 @@ public class ImageController {
                 .build());
     }
 
-    @GetMapping("/productId")
-    public ResponseEntity<ApiResponse<ImageResponse>> getFirstImageByProductId(@RequestParam("productId") Integer productId){
-        ImageResponse img = imageService.getFirstImageByProductId(productId);
-        return ResponseEntity.ok(ApiResponse.<ImageResponse>builder()
+    @GetMapping("/{productId}")
+    public ResponseEntity<ApiResponse<List<ImageResponse>>> getImageByProductId(@PathVariable Integer productId){
+        List<ImageResponse> imgs = imageService.getImageByProductId(productId);
+        return ResponseEntity.ok(ApiResponse.<List<ImageResponse>>builder()
                 .code(200)
-                .message("Lấy ảnh đầu tiên của sản phẩm thành công")
-                .result(img)
+                .message("Lấy danh sách ảnh của sản phẩm thành công")
+                .result(imgs)
                 .build());
     }
 }

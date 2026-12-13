@@ -1,11 +1,13 @@
 import Image from "next/image";
 import { PackageSearch } from "lucide-react";
 import type { CartItem } from "@/services/cartService";
+import { formatPrice } from "@/lib/utils";
 
-const formatPrice = (price: number | null) =>
-  price === null ? "Liên hệ" : `${price.toLocaleString("vi-VN")}₫`;
+interface DetailCartProps {
+  item: CartItem;
+}
 
-export default function DetailCart( {item} : { item: CartItem } ) {
+export default function DetailCart({ item }: DetailCartProps) {
   const { product, quantity } = item;
   const categoryName =
     product.category?.parent?.name ||

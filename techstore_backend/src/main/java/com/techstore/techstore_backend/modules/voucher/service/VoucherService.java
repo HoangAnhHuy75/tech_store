@@ -97,7 +97,7 @@ public class VoucherService {
     }
 
 
-    private VoucherResponse mapToResponse(Voucher voucher) {
+    public VoucherResponse mapToResponse(Voucher voucher) {
         return VoucherResponse.builder()
                 .id(voucher.getId())
                 .ruleId(voucher.getRule().getId())

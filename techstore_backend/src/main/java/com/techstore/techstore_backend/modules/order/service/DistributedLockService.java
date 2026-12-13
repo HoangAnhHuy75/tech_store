@@ -19,7 +19,7 @@ public class DistributedLockService {
         long retryInterval = 10;
         long startTime = System.currentTimeMillis();
         while (System.currentTimeMillis() - startTime < timeout) {
-            boolean isLocked = redisTemplate.opsForValue().setIfAbsent(lockKey, lockValue, Duration.ofMinutes(time));
+            boolean isLocked = redisTemplate.opsForValue().setIfAbsent(lockKey, lockValue, Duration.ofSeconds(time));
             if (isLocked) {
                 return true;
             }

@@ -3,26 +3,31 @@
 import { use, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Minus, Plus, ShoppingCart } from "lucide-react";
+import { ArrowLeft, Minus, Plus, ShoppingCart, Zap } from "lucide-react";
 import { toast } from "sonner";
 import Header from "@/components/shared/header";
 import useProduct from "@/hooks/useProduct";
 import useCart from "@/hooks/useCart";
-
-const formatPrice = (price: number | null) =>
-  price === null ? "Liên hệ" : `${price.toLocaleString("vi-VN")}₫`;
+import useImage from "@/hooks/useImage";
+import { formatPrice } from "@/lib/utils";
 
 export default function ProductDetailPage(props: PageProps<"/products/[id]">) {
   const { id } = use(props.params);
-  const { product, isLoadingProduct, productError, fetchProductById } = useProduct();
+  const { product, isLoadingProduct, fetchProductById } = useProduct();
   const { addItem } = useCart();
+  const { images, fetchImageByProductId } = useImage();
   const [quantity, setQuantity] = useState(1);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [thumbnailStartIndex, setThumbnailStartIndex] = useState(0);
+  const THUMBNAILS_PER_PAGE = 4;
 
   useEffect(() => {
     fetchProductById(Number(id));
-  }, [fetchProductById, id]);
+    fetchImageByProductId(Number(id));
+  }, [fetchProductById, fetchImageByProductId, id]);
 
   const availableQuantity = product?.quantity ?? 0;
+  const currentImage = images[currentImageIndex];
   const total = (product?.price ?? 0) * quantity;
 
   const addToCart = () => {
@@ -46,7 +51,7 @@ export default function ProductDetailPage(props: PageProps<"/products/[id]">) {
         ) : !product ? (
           <div className="rounded-2xl bg-white p-12 text-center">
             <h1 className="text-xl font-bold text-slate-900">
-              {productError || "Không tìm thấy sản phẩm"}
+              {"Không tìm thấy sản phẩm"}
             </h1>
             <p className="mt-2 text-slate-500">
               Sản phẩm có thể đã bị gỡ khỏi cửa hàng.
@@ -58,18 +63,130 @@ export default function ProductDetailPage(props: PageProps<"/products/[id]">) {
               <h1 className="mt-2 text-3xl font-black text-slate-900">
                 {product.name}
               </h1>
-              <div className="flex min-h-[360px] items-center justify-center rounded-2xl bg-gradient-to-br from-blue-50 via-slate-50 to-indigo-100 p-6">
-                {product.urlImage ? (
-                  <Image src={product.urlImage} alt={product.name} width={600} height={500} priority className="max-h-[440px] w-full object-contain" />
+              <div className="relative mt-4 flex min-h-[360px] items-center justify-center rounded-2xl bg-gradient-to-br from-blue-50 via-slate-50 to-indigo-100 p-6">
+                {images.length > 0 ? (
+                  <>
+                    <Image
+                      src={currentImage.urlImage}
+                      alt={product.name}
+                      width={600}
+                      height={500}
+                      priority
+                      className="max-h-[440px] w-full object-contain"
+                    />
+
+                    {images.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCurrentImageIndex((index) =>
+                              index === 0 ? images.length - 1 : index - 1
+                            )
+                          }
+                          className="absolute left-3 rounded-full bg-white p-2 shadow-md hover:bg-slate-100"
+                          aria-label="Ảnh trước"
+                        >
+                          <ArrowLeft className="h-5 w-5" />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCurrentImageIndex((index) =>
+                              index === images.length - 1 ? 0 : index + 1
+                            )
+                          }
+                          className="absolute right-3 rounded-full bg-white p-2 shadow-md hover:bg-slate-100"
+                          aria-label="Ảnh tiếp theo"
+                        >
+                          <ArrowLeft className="h-5 w-5 rotate-180" />
+                        </button>
+                      </>
+                    )}
+                  </>
+                ) : product.urlImage ? (
+                  <Image
+                    src={product.urlImage}
+                    alt={product.name}
+                    width={600}
+                    height={500}
+                    priority
+                    className="max-h-[440px] w-full object-contain"
+                  />
                 ) : (
                   <p className="text-slate-400">Chưa có hình ảnh</p>
                 )}
               </div>
-              {product.urlImage && (
-                <div className="mt-4 flex gap-3">
-                  <div className="rounded-xl border-2 border-blue-500 bg-slate-50 p-2">
-                    <Image src={product.urlImage} alt={`${product.name} thumbnail`} width={76} height={76} className="h-16 w-16 object-contain" />
+
+              {images.length > 0 && (
+                <div className="mt-4 flex items-center gap-2">
+                  {/* Nút ảnh trước */}
+                  <button
+                    type="button"
+                    disabled={thumbnailStartIndex === 0}
+                    onClick={() =>
+                      setThumbnailStartIndex((index) =>
+                        Math.max(0, index - THUMBNAILS_PER_PAGE)
+                      )
+                    }
+                    className="shrink-0 rounded-full border p-2 text-slate-600 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-30"
+                    aria-label="Các ảnh trước"
+                  >
+                    <ArrowLeft className="h-5 w-5" />
+                  </button>
+
+                  {/* Danh sách thumbnail */}
+                  <div className="flex flex-1 justify-center gap-3 overflow-hidden">
+                    {images
+                      .slice(
+                        thumbnailStartIndex,
+                        thumbnailStartIndex + THUMBNAILS_PER_PAGE
+                      )
+                      .map((image, index) => {
+                        const actualIndex = thumbnailStartIndex + index;
+
+                        return (
+                          <button
+                            key={image.id}
+                            type="button"
+                            onClick={() => setCurrentImageIndex(actualIndex)}
+                            className={`shrink-0 rounded-xl border-2 p-2 ${currentImageIndex === actualIndex
+                                ? "border-blue-500"
+                                : "border-slate-200"
+                              }`}
+                          >
+                            <Image
+                              src={image.urlImage}
+                              alt={`${product.name} ${actualIndex + 1}`}
+                              width={76}
+                              height={76}
+                              className="h-16 w-16 object-contain"
+                            />
+                          </button>
+                        );
+                      })}
                   </div>
+
+                  {/* Nút ảnh tiếp theo */}
+                  <button
+                    type="button"
+                    disabled={
+                      thumbnailStartIndex + THUMBNAILS_PER_PAGE >= images.length
+                    }
+                    onClick={() =>
+                      setThumbnailStartIndex((index) =>
+                        Math.min(
+                          images.length - THUMBNAILS_PER_PAGE,
+                          index + THUMBNAILS_PER_PAGE
+                        )
+                      )
+                    }
+                    className="shrink-0 rounded-full border p-2 text-slate-600 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-30"
+                    aria-label="Các ảnh tiếp theo"
+                  >
+                    <ArrowLeft className="h-5 w-5 rotate-180" />
+                  </button>
                 </div>
               )}
             </section>
@@ -108,9 +225,26 @@ export default function ProductDetailPage(props: PageProps<"/products/[id]">) {
                     {formatPrice(total)}
                   </span>
                 </div>
-                <button type="button" disabled={availableQuantity < 1} onClick={addToCart} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-4 font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300">
-                  <ShoppingCart className="h-5 w-5" /> Thêm vào giỏ hàng
-                </button>
+                <div className="flex gap-2 justify-around p-4">
+                  <button
+                    type="button"
+                    disabled={availableQuantity < 1}
+                    onClick={addToCart}
+                    className="flex flex-1 gap-2 py-4 justify-center rounded-md bg-blue-700 hover:bg-blue-900 text-white cursor-pointer font-bold text-md"
+                  >
+                    <ShoppingCart className="h-5 w-5" />
+                    Thêm vào giỏ hàng
+                  </button>
+
+                  <Link
+                    href="/cart"
+                    onClick={addToCart}
+                    className="flex flex-1 gap-2 py-4 justify-center rounded-md bg-red-500 hover:bg-red-700 text-white cursor-pointer font-bold text-md"
+                  >
+                    <Zap className="w-5 h-5" />
+                    Mua ngay
+                  </Link>
+                </div>
               </div>
 
               <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">

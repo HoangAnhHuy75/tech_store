@@ -43,7 +43,7 @@ export default function RegisterForm() {
 
             {/* Full Name */}
             < div className="space-y-1" >
-                <Label htmlFor="name" > Full Name </Label>
+                <Label htmlFor="name" > Tên của bạn </Label>
                 < Input id="name" placeholder="Tên của bạn" {...register("name")} />
                 {
                     errors.name && (
@@ -56,7 +56,7 @@ export default function RegisterForm() {
 
             {/* Username */}
             <div className="space-y-1" >
-                <Label htmlFor="username" > Username </Label>
+                <Label htmlFor="username" > Tài khoản </Label>
                 < Input id="username" placeholder="anhhuy123" {...register("username")} />
                 {
                     errors.username && (
@@ -69,7 +69,7 @@ export default function RegisterForm() {
 
             {/* Phone */}
             <div className="space-y-1" >
-                <Label htmlFor="phone" > Phone Number </Label>
+                <Label htmlFor="phone" > Số điện thoại </Label>
                 < Input id="phone" type="tel" placeholder="0912345678" {...register("phone")} />
 
                 {
@@ -83,8 +83,8 @@ export default function RegisterForm() {
 
             {/* Password */}
             <div className="space-y-1" >
-                <Label htmlFor="password" > Password </Label>
-                < Input id="password" type="password" placeholder="Create a password" {...register("password")} />
+                <Label htmlFor="password" > Mật khẩu </Label>
+                < Input id="password" type="password" placeholder="Nhập mật khẩu" {...register("password")} />
 
                 {
                     errors.password && (
@@ -97,8 +97,8 @@ export default function RegisterForm() {
 
             {/* Confirm Password */}
             <div className="space-y-1" >
-                <Label htmlFor="confirmPassword" >Confirm Password</Label>
-                < Input id="confirmPassword" type="password" placeholder="Confirm your password" {...register("confirmPassword")} />
+                <Label htmlFor="confirmPassword" >Xác nhận mật khẩu</Label>
+                < Input id="confirmPassword" type="password" placeholder="Xác nhận mật khẩu" {...register("confirmPassword")} />
 
                 {
                     errors.confirmPassword && (

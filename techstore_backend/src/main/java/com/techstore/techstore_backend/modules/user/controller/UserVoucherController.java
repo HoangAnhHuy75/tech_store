@@ -20,7 +20,7 @@ public class UserVoucherController {
     @PostMapping
     public ResponseEntity<ApiResponse<UserVoucherResponse>> create(
             @Valid @RequestBody UserVoucherRequest request) {
-        UserVoucherResponse response = userVoucherService.create(request);
+        UserVoucherResponse response = userVoucherService.claimVoucher(request);
         return ResponseEntity.ok(
                 ApiResponse.<UserVoucherResponse>builder()
                         .code(201)
@@ -29,15 +29,13 @@ public class UserVoucherController {
                         .build());
     }
 
-    @GetMapping
-    public ResponseEntity<ApiResponse<List<UserVoucherResponse>>> findAll(
-            @Valid @RequestBody UserVoucherRequest request) {
-        List<UserVoucherResponse> response = userVoucherService.findAll();
-        return ResponseEntity.ok(
-                ApiResponse.<List<UserVoucherResponse>>builder()
-                        .code(200)
-                        .message("Find all user_voucher success")
-                        .result(response)
-                        .build());
+    @GetMapping("/{userId}")
+    public ResponseEntity<ApiResponse<List<UserVoucherResponse>>> findUserVoucherByUserId(@PathVariable Integer userId){
+        List<UserVoucherResponse> userVoucherResponse = userVoucherService.findUserVoucherByUserId(userId);
+        return ResponseEntity.ok(ApiResponse.<List<UserVoucherResponse>>builder()
+                .code(200)
+                .message("Lấy danh sách voucher theo id người dùng thành công")
+                .result(userVoucherResponse)
+                .build());
     }
 }

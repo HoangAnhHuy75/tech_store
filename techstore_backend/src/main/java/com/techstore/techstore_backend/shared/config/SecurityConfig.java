@@ -30,10 +30,13 @@ public class SecurityConfig {
             "/api/v1/auth/login",
             "/api/v1/auth/introspect",
             "/api/v1/auth/logout",
-            "/api/v1/auth/refresh"};
+            "/api/v1/auth/refresh",
+            "/api/v1/payments/sepay/webhook"};
 
     private final String[] PUBLIC_GET_ENDPOINTS = {
             "/api/v1/products",
+            "/api/v1/products/{id}",
+            "/api/v1/images/{productId}",
             "/api/v1/categories",
             "/api/v1/vouchers/active"
     };
