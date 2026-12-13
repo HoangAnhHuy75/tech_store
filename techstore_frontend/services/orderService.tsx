@@ -5,6 +5,7 @@ export interface OrderResponse {
     totalPrice: number,
     discount: number,
     status: OrderStatus,
+    paymentMethod: PaymentMethod | null,
     finalPrice: number
 }
 
@@ -13,9 +14,18 @@ export interface OrderItemRequest {
     quantity: number
 }
 
-export interface OrderRequest {
+export enum PaymentMethod {
+    COD = "COD",
+    SEPAY = "SEPAY"
+}
+
+export interface PreviewOrderRequest {
     voucherId?: number,
     items: OrderItemRequest[]
+}
+
+export interface OrderRequest extends PreviewOrderRequest {
+    paymentMethod: PaymentMethod,
 }
 
 export enum OrderStatus {
@@ -24,13 +34,15 @@ export enum OrderStatus {
     CANCELLED = "CANCELLED"
 }
 
-export const getPreviewOrder = async (data: OrderRequest) => {
+export const getPreviewOrder = async (data: PreviewOrderRequest) => {
     const response = await apiClient.post("/orders/preview", data);
     return response.data.result as OrderResponse;
 }
 
-export const createOrder = async (data: OrderRequest) => {
-    const response = await apiClient.post("/orders", data);
+export const createOrder = async (data: OrderRequest, idempotencyKey: string) => {
+    const response = await apiClient.post("/orders", data, {
+        headers: { "Idempotency-Key": idempotencyKey },
+    });
     return response.data.result as OrderResponse;
 }
 

@@ -11,6 +11,8 @@ export default function useCart() {
     const storage = localStorage.getItem(STORAGE_KEY);
     if(storage){
       setItems(JSON.parse(storage));
+    } else {
+      setItems([]);
     }
   },[]);
 

@@ -2,7 +2,7 @@
 "use client";
 
 import { TicketPercent, Truck, Wallet } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Header from "@/components/shared/header";
 import Footer from "@/components/shared/footer";
@@ -24,9 +24,12 @@ import useUser from "@/hooks/useUser";
 import { toast } from "sonner";
 import useOrder from "@/hooks/useOrder";
 import { UserVoucherResponse } from "@/services/uservoucherService";
-import { createOrder } from "@/services/orderService";
+import { createOrder, PaymentMethod } from "@/services/orderService";
+import { clearCart } from "@/services/cartService";
 import ViewCart from "@/components/cart/viewCart";
 import OrderSummary from "@/components/cart/orderSummary";
+
+const CHECKOUT_IDEMPOTENCY_STORAGE_KEY = "techstore-checkout-idempotency";
 
 export default function Cart() {
     const { items, getCartItems } = useCart();
@@ -37,9 +40,10 @@ export default function Cart() {
     const token = useAuthStore((state) => state.token);
     const { currentUser, fetchCurrentUser } = useUser();
     const [selectedItem, setSelectedItem] = useState<CartItem | null>(null);
-    const [paymentMethod, setPaymentMethod] = useState<"COD" | "SEPAY">("COD");
+    const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(PaymentMethod.COD);
     const [isVoucherOpen, setIsVoucherOpen] = useState(false);
     const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
+    const submissionInProgress = useRef(false);
 
     useEffect(() => {
         getCartItems();
@@ -74,28 +78,51 @@ export default function Cart() {
     };
 
     const handleCheckout = async () => {
-        if (paymentMethod !== "SEPAY") {
-            toast.info("Luồng thanh toán COD chưa được tích hợp.");
-            return;
-        }
+        if (submissionInProgress.current) return;
         if (!token) {
             toast.error("Hãy đăng nhập để tiến hành thanh toán.");
             return;
         }
+        submissionInProgress.current = true;
         setIsSubmittingOrder(true);
         try {
-            const order = await createOrder({
+            const orderRequest = {
+                paymentMethod,
                 voucherId: selectedVoucherId ?? undefined,
                 items: items.map((item) => ({
                     productId: item.product.id,
                     quantity: item.quantity,
                 })),
-            });
-            sessionStorage.setItem(`sepay-order-${order.id}`, JSON.stringify(order));
-            router.push(`/payment/sepay/${order.id}`);
+            };
+            const requestFingerprint = JSON.stringify(orderRequest);
+            const savedAttempt = sessionStorage.getItem(CHECKOUT_IDEMPOTENCY_STORAGE_KEY);
+            let idempotencyKey: string;
+            try {
+                const parsedAttempt = savedAttempt ? JSON.parse(savedAttempt) as { key?: string; fingerprint?: string } : null;
+                idempotencyKey = parsedAttempt?.fingerprint === requestFingerprint && parsedAttempt.key
+                    ? parsedAttempt.key
+                    : crypto.randomUUID();
+            } catch {
+                idempotencyKey = crypto.randomUUID();
+            }
+            sessionStorage.setItem(CHECKOUT_IDEMPOTENCY_STORAGE_KEY, JSON.stringify({
+                key: idempotencyKey,
+                fingerprint: requestFingerprint,
+            }));
+
+            const order = await createOrder(orderRequest, idempotencyKey);
+            sessionStorage.removeItem(CHECKOUT_IDEMPOTENCY_STORAGE_KEY);
+            if (paymentMethod === PaymentMethod.SEPAY) {
+                sessionStorage.setItem(`sepay-order-${order.id}`, JSON.stringify(order));
+                router.push(`/payment/sepay/${order.id}`);
+            } else {
+                clearCart();
+                router.push(`/payment/cod/${order.id}`);
+            }
         } catch {
             toast.error("Không thể tạo đơn hàng. Vui lòng thử lại.");
         } finally {
+            submissionInProgress.current = false;
             setIsSubmittingOrder(false);
         }
     };

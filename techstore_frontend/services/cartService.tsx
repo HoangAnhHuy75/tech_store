@@ -39,6 +39,15 @@ function saveCart(items: CartItem[]) {
   }
 }
 
+export function clearCart() {
+  cartItems = [];
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch (error) {
+    console.error("Không thể xóa giỏ hàng:", error);
+  }
+}
+
 // Thêm sản phẩm vào giỏ hàng
 export function addCartItem(product: Product, quantity: number) {
   const currentItems = loadCart();

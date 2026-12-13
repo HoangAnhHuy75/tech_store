@@ -1,13 +1,14 @@
 
 import { formatPrice } from "@/lib/utils";
 import { TicketPercent, Truck, Wallet } from "lucide-react";
+import { PaymentMethod } from "@/services/orderService";
 
 interface OrderSummaryProps {
     totalPrice: number;
     discount: number;
     finalPrice: number;
-    paymentMethod: "COD" | "SEPAY";
-    onPaymentMethodChange: (method: "COD" | "SEPAY") => void;
+    paymentMethod: PaymentMethod;
+    onPaymentMethodChange: (method: PaymentMethod) => void;
     onOpenVoucher: () => void;
     isSubmittingOrder: boolean;
     isCartEmpty: boolean;
@@ -83,9 +84,9 @@ export default function OrderSummary({
                         <input
                             type="radio"
                             name="paymentMethod"
-                            value="COD"
-                            checked={paymentMethod === "COD"}
-                            onChange={() => onPaymentMethodChange("COD")}
+                            value={PaymentMethod.COD}
+                            checked={paymentMethod === PaymentMethod.COD}
+                            onChange={() => onPaymentMethodChange(PaymentMethod.COD)}
                             className="h-4 w-4 accent-blue-600"
                         />
 
@@ -103,9 +104,9 @@ export default function OrderSummary({
                         <input
                             type="radio"
                             name="paymentMethod"
-                            value="SEPAY"
-                            checked={paymentMethod === "SEPAY"}
-                            onChange={() => onPaymentMethodChange("SEPAY")}
+                            value={PaymentMethod.SEPAY}
+                            checked={paymentMethod === PaymentMethod.SEPAY}
+                            onChange={() => onPaymentMethodChange(PaymentMethod.SEPAY)}
                             className="h-4 w-4 accent-blue-600"
                         />
 

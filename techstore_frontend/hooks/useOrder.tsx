@@ -1,4 +1,4 @@
-import { getOrderDetail, getPreviewOrder, OrderRequest, OrderResponse } from "@/services/orderService";
+import { getOrderDetail, getPreviewOrder, PreviewOrderRequest, OrderResponse } from "@/services/orderService";
 import { useCallback, useState } from "react";
 
 export default function useOrder() {
@@ -6,7 +6,7 @@ export default function useOrder() {
     const [orderPayment, setOrderPayment] = useState<OrderResponse | null>(null);
     const [orderDetail, setOrderDetail] = useState<OrderResponse | null>(null);
 
-    const fetchPreviewOrder = async (data: OrderRequest) => {
+    const fetchPreviewOrder = async (data: PreviewOrderRequest) => {
         try {
             const response = await getPreviewOrder(data);
             setPreviewOrder(response);
