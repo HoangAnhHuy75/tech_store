@@ -48,7 +48,7 @@ export const findAll = async () => {
     return response.data.result;
 };
 
-export const findById = async (id: number): Promise<Product> => {
+export const findById = async (id: number) => {
     const response = await apiClient.get(`/products/${id}`);
     return response.data.result;
 };

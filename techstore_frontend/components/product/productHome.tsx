@@ -7,16 +7,13 @@ import Image from "next/image";
 import { ArrowRight, PackageSearch } from "lucide-react";
 
 import { Product } from "@/services/productService";
+import { formatPrice } from "@/lib/utils";
 
 const CATEGORY_LIMIT = 4;
 const PRODUCTS_PER_CATEGORY = 4;
 
 function getCategoryName(product: Product) {
     return product.category.parent?.name || product.category.name || "Sản phẩm khác";
-}
-
-function formatPrice(price: number | null) {
-    return price === null ? "Liên hệ" : `${price.toLocaleString("vi-VN")}₫`;
 }
 
 function ProductCard({ product }: { product: Product }) {
@@ -45,23 +42,22 @@ function ProductCard({ product }: { product: Product }) {
                 </p>
 
                 {product.specifications && product.specifications.length > 0 && (
-                    <ul className="mb-3 space-y-1 text-xs text-slate-500">
+                    <div className="mb-3 flex flex-wrap gap-2">
                         {product.specifications.slice(0, 3).map((specification) => (
-                            <li key={specification.id} className="truncate">
-                                {specification.name}: {specification.value}
+                            <div
+                                key={specification.id}
+                                className="flex h-9 min-w-14 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 px-2 text-sm font-medium text-slate-600"
+                            >
+                                {specification.value}
                                 {specification.unit ? ` ${specification.unit}` : ""}
-                            </li>
+                            </div>
                         ))}
-                    </ul>
+                    </div>
                 )}
 
                 <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-blue-600">
                         {formatPrice(product.price)}
-                    </span>
-
-                    <span className="text-xs text-slate-500">
-                        Còn {product.quantity}
                     </span>
                 </div>
             </div>
