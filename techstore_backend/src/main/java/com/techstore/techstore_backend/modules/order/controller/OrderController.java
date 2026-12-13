@@ -3,6 +3,7 @@ package com.techstore.techstore_backend.modules.order.controller;
 import com.techstore.techstore_backend.modules.order.dto.request.OrderRequest;
 import com.techstore.techstore_backend.modules.order.dto.response.OrderResponse;
 import com.techstore.techstore_backend.modules.order.service.OrderService;
+import com.techstore.techstore_backend.modules.payment.service.PaymentService;
 import com.techstore.techstore_backend.shared.response.ApiResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -25,11 +27,13 @@ import java.util.List;
 public class OrderController {
 
     private final OrderService orderService;
+    private final PaymentService paymentService;
 
     @PostMapping
     public ResponseEntity<ApiResponse<OrderResponse>> createOrder(
-            @Valid @RequestBody OrderRequest request) {
-        OrderResponse response = orderService.createOrder(request);
+            @Valid @RequestBody OrderRequest request,
+            @RequestHeader("Idempotency-Key") String idempotencyKey) {
+        OrderResponse response = orderService.createOrder(request, idempotencyKey);
         return ResponseEntity.ok(
                 ApiResponse.<OrderResponse>builder()
                         .code(201)
@@ -67,6 +71,17 @@ public class OrderController {
                 ApiResponse.<OrderResponse>builder()
                         .code(200)
                         .message("Sử dụng voucher thành công")
+                        .result(response)
+                        .build());
+    }
+
+    @PostMapping("/{id}/confirm-cod-delivery")
+    public ResponseEntity<ApiResponse<OrderResponse>> confirmCodDelivery(@PathVariable Integer id) {
+        OrderResponse response = paymentService.confirmCodDelivery(id);
+        return ResponseEntity.ok(
+                ApiResponse.<OrderResponse>builder()
+                        .code(200)
+                        .message("Xác nhận giao COD thành công")
                         .result(response)
                         .build());
     }

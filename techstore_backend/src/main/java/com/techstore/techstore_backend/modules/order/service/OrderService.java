@@ -8,6 +8,7 @@ import com.techstore.techstore_backend.modules.order.entity.OrderItem;
 import com.techstore.techstore_backend.modules.order.enums.OrderStatus;
 import com.techstore.techstore_backend.modules.order.repository.OrderItemRepository;
 import com.techstore.techstore_backend.modules.order.repository.OrderRepository;
+import com.techstore.techstore_backend.modules.payment.enums.PaymentMethod;
 import com.techstore.techstore_backend.modules.product.entity.Product;
 import com.techstore.techstore_backend.modules.product.repository.ProductRepository;
 import com.techstore.techstore_backend.modules.rule.service.RuleEngine;
@@ -28,8 +29,13 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -47,23 +53,48 @@ public class OrderService {
     private final UserVoucherRepository userVoucherRepository;
     private final RuleEngine ruleEngine;
 
-    public OrderResponse createOrder(OrderRequest request) {
-        if (request.getVoucherId() == null) {
-            return createOrderWithOutVoucher(request);
+    public OrderResponse createOrder(OrderRequest request, String idempotencyKey) {
+        if (idempotencyKey == null || idempotencyKey.isBlank() || idempotencyKey.length() > 100) {
+            throw new AppException(ErrorCode.INVALID_ARGUMENT);
         }
-        return createOrderVoucher(request);
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User user = userRepository.findByUsername(authentication.getName())
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXIST));
+        String requestHash = hashOrderRequest(request);
+
+        Order existingOrder = orderRepository.findByUserIdAndIdempotencyKey(user.getId(), idempotencyKey)
+                .orElse(null);
+        if (existingOrder != null) {
+            return mapExistingIdempotentOrder(existingOrder, requestHash);
+        }
+
+        try {
+            if (request.getVoucherId() == null) {
+                return createOrderWithOutVoucher(request, request.getPaymentMethod(), user.getId(), idempotencyKey, requestHash);
+            }
+            return createOrderVoucher(request, request.getPaymentMethod(), user.getId(), idempotencyKey, requestHash);
+        } catch (DataIntegrityViolationException ex) {
+            // Concurrent retries can race before either insert is visible. The unique constraint
+            // makes one insert win; return its order to the other request after it commits.
+            Order racedOrder = orderRepository.findByUserIdAndIdempotencyKey(user.getId(), idempotencyKey)
+                    .orElseThrow(() -> ex);
+            return mapExistingIdempotentOrder(racedOrder, requestHash);
+        }
     }
 
-    private OrderResponse createOrderWithOutVoucher(OrderRequest request) {
+    private OrderResponse createOrderWithOutVoucher(OrderRequest request, PaymentMethod paymentMethod,
+                                                     Integer userId, String idempotencyKey, String requestHash) {
         return transactionTemplate.execute(
                 status -> {
-                    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-                    User user = userRepository.findByUsername(authentication.getName()).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXIST));
-                    Order order = orderRepository.save(Order.builder()
+                    User user = userRepository.findById(userId).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXIST));
+                    Order order = orderRepository.saveAndFlush(Order.builder()
                                             .user(user)
                                             .totalPrice(BigDecimal.ZERO)
                                             .finalPrice(BigDecimal.ZERO)
                                             .voucher(null)
+                                            .paymentMethod(paymentMethod)
+                                            .idempotencyKey(idempotencyKey)
+                                            .requestHash(requestHash)
                                             .status(OrderStatus.PENDING)
                                             .build());
                     BigDecimal totalPrice =
@@ -74,12 +105,17 @@ public class OrderService {
                 });
     }
 
-    private OrderResponse createOrderVoucher(OrderRequest request) {
+    private OrderResponse createOrderVoucher(OrderRequest request, PaymentMethod paymentMethod,
+                                              Integer userId, String idempotencyKey, String requestHash) {
         return transactionTemplate.execute(
                 status -> {
-                    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-                    User user = userRepository.findByUsername(authentication.getName()).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXIST));
+                    User user = userRepository.findById(userId).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXIST));
                     Voucher currentVoucher = voucherRepository.findByIdForUpdate(request.getVoucherId()).orElseThrow(() -> new AppException(ErrorCode.VOUCHER_NOT_EXIST));
+                    Order existingOrder = orderRepository.findByUserIdAndIdempotencyKey(userId, idempotencyKey)
+                            .orElse(null);
+                    if (existingOrder != null) {
+                        return mapExistingIdempotentOrder(existingOrder, requestHash);
+                    }
                     UserVoucher userVoucher =
                             userVoucherRepository
                                     .findByUserIdAndVoucherIdForUpdate(user.getId(), currentVoucher.getId())
@@ -92,11 +128,14 @@ public class OrderService {
                     validateVoucher(currentVoucher, userVoucher);
 
                     Order order =
-                            orderRepository.save(
+                            orderRepository.saveAndFlush(
                                     Order.builder()
                                             .user(user)
                                             .voucher(currentVoucher)
                                             .status(OrderStatus.PENDING)
+                                            .paymentMethod(paymentMethod)
+                                            .idempotencyKey(idempotencyKey)
+                                            .requestHash(requestHash)
                                             .totalPrice(BigDecimal.ZERO)
                                             .finalPrice(BigDecimal.ZERO)
                                             .build());
@@ -109,6 +148,28 @@ public class OrderService {
                     reserveVoucher(currentVoucher, userVoucher);
                     return mapToOrderResponse(order);
                 });
+    }
+
+    private OrderResponse mapExistingIdempotentOrder(Order order, String requestHash) {
+        if (!requestHash.equals(order.getRequestHash())) {
+            throw new AppException(ErrorCode.IDEMPOTENCY_KEY_REUSED);
+        }
+        return mapToOrderResponse(order);
+    }
+
+    private String hashOrderRequest(OrderRequest request) {
+        String items = request.getItems().stream()
+                .map(item -> item.getProductId() + ":" + item.getQuantity())
+                .collect(Collectors.joining(","));
+        String canonicalRequest = request.getPaymentMethod() + "|"
+                + request.getVoucherId() + "|" + items;
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                    .digest(canonicalRequest.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(digest);
+        } catch (NoSuchAlgorithmException exception) {
+            throw new IllegalStateException("SHA-256 is not available", exception);
+        }
     }
 
     public void validateVoucher(Voucher voucher, UserVoucher userVoucher) {
@@ -259,6 +320,7 @@ public class OrderService {
                 .totalPrice(order.getTotalPrice())
                 .discount(order.getTotalPrice().subtract(order.getFinalPrice()))
                 .status(order.getStatus())
+                .paymentMethod(order.getPaymentMethod())
                 .finalPrice(order.getFinalPrice())
                 .build();
     }

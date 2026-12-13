@@ -1,6 +1,7 @@
 package com.techstore.techstore_backend.modules.order.dto.response;
 
 import com.techstore.techstore_backend.modules.order.enums.OrderStatus;
+import com.techstore.techstore_backend.modules.payment.enums.PaymentMethod;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
@@ -16,5 +17,6 @@ public class OrderResponse {
     BigDecimal totalPrice;
     BigDecimal discount;
     OrderStatus status;
+    PaymentMethod paymentMethod;
     BigDecimal finalPrice;
 }
