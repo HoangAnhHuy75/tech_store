@@ -41,16 +41,22 @@ public class ImageService {
         return imageResponses;
     }
 
-    public ImageResponse getFirstImageByProductId(Integer productId){
+    public ImageResponse getFirstImageByProductId(Integer productId) {
         Image image = imageRepository.findFirstByProductIdOrderByIdDesc(productId).orElseThrow(() -> new AppException(ErrorCode.IMAGE_NOT_EXIST));
         return mapToImageResponse(image);
+    }
+
+    public List<ImageResponse> getImageByProductId(Integer productId) {
+        List<Image> images = imageRepository.findByProductId(productId);
+        return images.stream()
+                .map(this::mapToImageResponse)
+                .toList();
     }
 
     public ImageResponse mapToImageResponse(Image image){
         return ImageResponse.builder()
                 .id(image.getId())
                 .urlImage(image.getUrlImage())
-                .product(image.getProduct())
                 .build();
     }
 }
