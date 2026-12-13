@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo } from "react";
 import Header from "@/components/shared/header";
 import Footer from "@/components/shared/footer";
@@ -18,6 +18,7 @@ const holder = process.env.NEXT_PUBLIC_SEPAY_HOLDER ?? "";
 export default function SepayPaymentPage() {
     const params = useParams<{ orderId: string }>();
     const orderId = Array.isArray(params.orderId) ? params.orderId[0] : params.orderId;
+    const router = useRouter();
     const { orderPayment, fetchOrderPayment, orderDetail, fetchOrderById } = useOrder();
 
     useEffect(() => {
@@ -58,13 +59,14 @@ export default function SepayPaymentPage() {
     useEffect(() => {
         if (orderDetail?.status === "SUCCESS") {
             toast.success("Thanh toán thành công");
+            router.replace(`/payment/sepay/success/${orderId}`);
         }
         else {
             if (orderDetail?.status === "CANCELLED") {
                 toast.error("Đơn hàng đã bị hủy");
             }
         }
-    }, [orderDetail?.status]);
+    }, [orderDetail?.status, orderId, router]);
 
     return (
         <div className="min-h-screen bg-slate-50 border border-slate-200 flex flex-col">

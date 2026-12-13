@@ -5,10 +5,12 @@ import com.techstore.techstore_backend.modules.order.entity.Order;
 import com.techstore.techstore_backend.modules.order.enums.OrderStatus;
 import com.techstore.techstore_backend.modules.order.repository.OrderRepository;
 import com.techstore.techstore_backend.modules.order.service.OrderService;
+import com.techstore.techstore_backend.modules.payment.enums.PaymentMethod;
 import com.techstore.techstore_backend.shared.exception.AppException;
 import com.techstore.techstore_backend.shared.exception.ErrorCode;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -27,6 +29,9 @@ public class PaymentService {
 
         // 2. Chỉ cho phép thanh toán đơn đang PENDING
         if (order.getStatus() != OrderStatus.PENDING) {
+            throw new AppException(ErrorCode.ORDER_STATUS_INVALID);
+        }
+        if (order.getPaymentMethod() != PaymentMethod.SEPAY) {
             throw new AppException(ErrorCode.ORDER_STATUS_INVALID);
         }
 
@@ -49,8 +54,11 @@ public class PaymentService {
         if (order == null) {
             return false;
         }
+        if (order.getPaymentMethod() != PaymentMethod.SEPAY) {
+            return false;
+        }
         if (order.getStatus() == OrderStatus.SUCCESS) {
-            return true;
+            return order.getFinalPrice().compareTo(transferAmount) == 0;
         }
         if (order.getStatus() != OrderStatus.PENDING
                 || order.getFinalPrice().compareTo(transferAmount) != 0) {
@@ -62,5 +70,23 @@ public class PaymentService {
             orderService.finalizeUserVoucher(order.getUser().getId(), order.getVoucher());
         }
         return true;
+    }
+
+    @Transactional
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+    public OrderResponse confirmCodDelivery(Integer orderId) {
+        Order order = orderRepository.findByIdForUpdate(orderId)
+                .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_EXIST));
+        if (order.getPaymentMethod() != PaymentMethod.COD
+                || order.getStatus() != OrderStatus.PENDING) {
+            throw new AppException(ErrorCode.ORDER_STATUS_INVALID);
+        }
+
+        // Admin confirms this only after successful delivery and COD collection.
+        order.setStatus(OrderStatus.SUCCESS);
+        if (order.getVoucher() != null) {
+            orderService.finalizeUserVoucher(order.getUser().getId(), order.getVoucher());
+        }
+        return orderService.mapToOrderResponse(order);
     }
 }
