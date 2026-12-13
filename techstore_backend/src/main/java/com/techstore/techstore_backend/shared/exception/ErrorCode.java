@@ -57,6 +57,7 @@ public enum ErrorCode {
     ORDER_NOT_EXIST(1035,"Không tìm thấy Order",HttpStatus.BAD_REQUEST),
     ORDER_DATE_RANGE_INVALID(1036, "Khoảng thời gian lọc đơn hàng không hợp lệ", HttpStatus.BAD_REQUEST),
     ORDER_STATUS_INVALID(1037, "Trạng thái order không hợp lệ", HttpStatus.BAD_REQUEST),
+    IDEMPOTENCY_KEY_REUSED(1040, "Idempotency key đã được dùng với nội dung khác", HttpStatus.CONFLICT),
 
     IMAGE_NOT_EXIST(1038,"Không tìm thấy Image của sản phẩm",HttpStatus.BAD_REQUEST),
 
