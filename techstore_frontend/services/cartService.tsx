@@ -1,9 +1,9 @@
 
-import type { Product } from "@/services/productService";
+import type { ProductResponse } from "@/services/productService";
 import { STORAGE_KEY } from "@/lib/config";
 
 export interface CartItem {
-  product: Product;
+  product: ProductResponse;
   quantity: number;
 }
 
@@ -49,7 +49,7 @@ export function clearCart() {
 }
 
 // Thêm sản phẩm vào giỏ hàng
-export function addCartItem(product: Product, quantity: number) {
+export function addCartItem(product: ProductResponse, quantity: number) {
   const currentItems = loadCart();
   const currentItem = currentItems.find(
     (item) => item.product.id === product.id,

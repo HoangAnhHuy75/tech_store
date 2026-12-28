@@ -28,6 +28,27 @@ public class ImageController {
                 .build());
     }
 
+    @PutMapping("/{imageId}")
+    public ResponseEntity<ApiResponse<ImageResponse>> updateImage(
+            @PathVariable Integer imageId,
+            @RequestParam("file") MultipartFile file) throws Exception {
+        ImageResponse imageResponse = imageService.updateImage(imageId, file);
+        return ResponseEntity.ok(ApiResponse.<ImageResponse>builder()
+                .code(200)
+                .message("Cập nhật ảnh sản phẩm thành công")
+                .result(imageResponse)
+                .build());
+    }
+
+    @DeleteMapping("/{imageId}")
+    public ResponseEntity<ApiResponse<Void>> deleteImage(@PathVariable Integer imageId) throws Exception {
+        imageService.deleteImage(imageId);
+        return ResponseEntity.ok(ApiResponse.<Void>builder()
+                .code(200)
+                .message("Xóa ảnh sản phẩm thành công")
+                .build());
+    }
+
     @GetMapping("/{productId}")
     public ResponseEntity<ApiResponse<List<ImageResponse>>> getImageByProductId(@PathVariable Integer productId){
         List<ImageResponse> imgs = imageService.getImageByProductId(productId);

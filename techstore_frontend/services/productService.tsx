@@ -1,13 +1,13 @@
 import apiClient from "@/lib/axios";
 
-export interface Product {
+export interface ProductResponse {
     id: number,
     name: string,
     price: number | null,
     quantity: number,
     isActive: boolean,
     urlImage: string,
-    specifications?: ProductSpecification[],
+    specifications?: ProductSpecificationResponse[],
     category: {
         id: number,
         name: string,
@@ -15,7 +15,7 @@ export interface Product {
     };
 }
 
-export interface ProductSpecification {
+export interface ProductSpecificationResponse {
     id: number;
     name: string;
     value: string;

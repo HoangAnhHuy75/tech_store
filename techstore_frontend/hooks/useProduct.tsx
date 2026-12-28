@@ -1,9 +1,9 @@
 import { useCallback, useState } from "react";
-import { findAll, findById, type Product } from "@/services/productService";
+import { findAll, findById, type ProductResponse } from "@/services/productService";
 
 export default function useProduct() {
-    const [products, setProducts] = useState<Product[]>([]);
-    const [product, setProduct] = useState<Product | null>(null);
+    const [products, setProducts] = useState<ProductResponse[]>([]);
+    const [product, setProduct] = useState<ProductResponse | null>(null);
     const [isLoadingProduct, setIsLoadingProduct] = useState(false);
 
     const fetchProducts = useCallback(async () => {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { findAll, findByParentId } from "@/services/categoryService";
 import { findByParentIdIsNull } from "@/services/categoryService";
 export interface CategoryOption {
@@ -10,35 +10,34 @@ export interface CategoryOption {
 export default function useCategory() {
     const [categories, setCategories] = useState<CategoryOption[]>([]);
     const [categoriesParent, setCategoriesParent] = useState<CategoryOption[]>([]);
-    const [categoriesParentId, setCategoriesParentId] = useState<CategoryOption[]>([]);
-    const fetchCategories = async () => {
+    const [categoriesChildren, setCategoriesChildren] = useState<CategoryOption[]>([]);
+
+    const fetchCategories = useCallback(async () => {
         try {
             const response = await findAll();
             setCategories(response);
         } catch (error) {
             console.error("Lỗi khi lấy danh sách category:", error);
         }
-    };
+    }, []);
 
-    const fetchCategoriesParentId = async (id: number) => {
+    const fetchCategoriesChildren = useCallback(async (id: number) => {
         try {
             const response = await findByParentId(id);
-            setCategoriesParentId(response);
+            setCategoriesChildren(response);
         } catch (error) {
             console.error("Lỗi khi lấy danh sách category:", error);
         }
-    };
+    }, []);
 
-    
-    
-    const fetchCategoriesParent = async () => {
+    const fetchCategoriesParent = useCallback(async () => {
         try {
             const response = await findByParentIdIsNull();
             setCategoriesParent(response);
         } catch (error) {
             console.log("Lỗi không thể lấy", error)
         }
-    }
+    },[])
 
-    return {categories, fetchCategories, categoriesParent, fetchCategoriesParent, categoriesParentId,setCategoriesParentId, fetchCategoriesParentId};
+    return { categories, fetchCategories, categoriesParent, fetchCategoriesParent, categoriesChildren, setCategoriesChildren, fetchCategoriesChildren};
 }

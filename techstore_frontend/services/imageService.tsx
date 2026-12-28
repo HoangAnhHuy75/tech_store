@@ -12,6 +12,11 @@ export const createImages = async (data: FormData) => {
     return response.data;
 }
 
+export const deleteImage = async (id: number) => {
+    const response = await apiClient.delete(`/images/${id}`)
+    return response.data;
+}
+
 export const getImageByProductId = async (productId: number) => {
     const response = await apiClient.get(`/images/${productId}`);
     return response.data.result as ImageResponse[];

@@ -18,6 +18,10 @@ import com.techstore.techstore_backend.modules.product.repository.ProductReposit
 import com.techstore.techstore_backend.modules.product.repository.ProductSpecificationRepository;
 import com.techstore.techstore_backend.modules.specification.repository.SpecificationRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.Collection;
@@ -27,6 +31,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class ProductService {
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
@@ -34,6 +39,7 @@ public class ProductService {
     private final ProductSpecificationRepository productSpecificationRepository;
     private final ImageService imageService;
 
+    @CachePut(value = "product_detail", key = "#result.id")
     public ProductResponse createProduct(ProductRequest request) {
         Category category = categoryRepository.findById(request.getCategoryId()).orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOT_EXIST));
         Product product = productRepository.save(Product.builder()
@@ -46,6 +52,7 @@ public class ProductService {
         return mapToProductResponse(product);
     }
 
+    @CachePut(value = "product_detail", key = "#id")
     public ProductResponse updateProduct(Integer id, ProductRequest request) {
         Product product = productRepository.findById(id).orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_EXIST));
         Category category = categoryRepository.findById(request.getCategoryId()).orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOT_EXIST));
@@ -60,10 +67,26 @@ public class ProductService {
         return mapToProductResponse(productRepository.save(product));
     }
 
+    @CacheEvict(value = "product_detail", key = "#id")
     public void deleteProduct(Integer id) {
         productRepository.findById(id).orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_EXIST));
         productSpecificationRepository.deleteAll(productSpecificationRepository.findByProductId(id));
         productRepository.deleteById(id);
+    }
+
+    @Cacheable(value = "product_detail", key = "#id")
+    public ProductResponse findById(Integer id) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_EXIST));
+        return mapToProductResponse(product);
+    }
+
+    public List<ProductResponse> findAll() {
+        List<Product> listProduct = productRepository.findAll();
+        return listProduct
+                .stream()
+                .map(this::mapToProductResponse)
+                .toList();
     }
 
     public void createProductSpecification(Product product, List<ProductSpecificationRequest> productSpecificationRequests) {
@@ -79,19 +102,6 @@ public class ProductService {
                     .build();
             productSpecificationRepository.save(productSpecification);
         }
-    }
-
-    public List<ProductResponse> findAll() {
-        List<Product> listProduct = productRepository.findAll();
-        return listProduct
-                .stream()
-                .map(this::mapToProductResponse)
-                .toList();
-    }
-
-    public ProductResponse findById(Integer id) {
-        Product product = productRepository.findById(id).orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_EXIST));
-        return mapToProductResponse(product);
     }
 
     public ProductResponse mapToProductResponse(Product product) {

@@ -6,17 +6,17 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, PackageSearch } from "lucide-react";
 
-import { Product } from "@/services/productService";
+import { ProductResponse } from "@/services/productService";
 import { formatPrice } from "@/lib/utils";
 
 const CATEGORY_LIMIT = 4;
 const PRODUCTS_PER_CATEGORY = 4;
 
-function getCategoryName(product: Product) {
+function getCategoryName(product: ProductResponse) {
     return product.category.parent?.name || product.category.name || "Sản phẩm khác";
 }
 
-function ProductCard({ product }: { product: Product }) {
+function ProductCard({ product }: { product: ProductResponse }) {
     return (
         <Link
             href={`/products/${product.id}`}
@@ -65,9 +65,9 @@ function ProductCard({ product }: { product: Product }) {
     );
 }
 
-export default function ProductHome({ products }: { products: Product[] }) {
+export default function ProductHome({ products }: { products: ProductResponse[] }) {
     const productGroups = useMemo(() => {
-        const groups = new Map<string, Product[]>();
+        const groups = new Map<string, ProductResponse[]>();
 
         products
             .filter((product) => product.isActive && product.quantity > 0)
