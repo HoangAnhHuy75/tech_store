@@ -18,4 +18,21 @@ public class CloudinaryService {
                 ObjectUtils.asMap("folder","tech_store"));
         return (String) uploadResult.get("secure_url");
     }
+
+    public void deleteFile(String url) throws Exception {
+        if (url == null || url.isBlank()) {
+            return;
+        }
+
+        int uploadIndex = url.indexOf("/upload/");
+        if (uploadIndex < 0) {
+            return;
+        }
+
+        String publicId = url.substring(uploadIndex + 8)
+                .replaceFirst("^v[0-9]+/", "")
+                .replaceFirst("\\.[^.]+$", "");
+
+        cloudinary.uploader().destroy(publicId, ObjectUtils.emptyMap());
+    }
 }
