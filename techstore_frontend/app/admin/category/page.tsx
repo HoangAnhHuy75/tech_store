@@ -11,7 +11,7 @@ import useSpecification from "@/hooks/useSpecification";
 import { deleteCategory } from "@/services/categoryService";
 
 export default function CategoryPage() {
-    const { categoriesParent, fetchCategoriesParent, categoriesParentId, fetchCategoriesParentId } = useCategory();
+    const { categoriesParent, fetchCategoriesParent, categoriesChildren, fetchCategoriesChildren } = useCategory();
     const { categorySpecifications, fetchCategorySpecifications } = useSpecification();
     const [openCreateForm, setOpenCreateForm] = useState(false);
     const [openEditForm, setOpenEditForm] = useState(false);
@@ -27,7 +27,7 @@ export default function CategoryPage() {
         setSelectedCategory(category);
         setOpenDetails(true);
         await Promise.all([
-            fetchCategoriesParentId(category.id),
+            fetchCategoriesChildren(category.id),
             fetchCategorySpecifications(category.id),
         ]);
     };
@@ -107,7 +107,7 @@ export default function CategoryPage() {
                     <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <section className="rounded-lg border bg-white p-5">
                             <h3 className="mb-4 border-b pb-3 text-base font-semibold text-gray-900">Danh sách loại con</h3>
-                            {categoriesParentId.length > 0 ? <ul className="space-y-3">{categoriesParentId.map((category) => <li key={category.id} className="rounded-md bg-slate-50 px-4 py-3 text-sm text-gray-700">{category.name}</li>)}</ul> : <p className="text-sm text-gray-500">Chưa có loại con.</p>}
+                            {categoriesChildren.length > 0 ? <ul className="space-y-3">{categoriesChildren.map((category) => <li key={category.id} className="rounded-md bg-slate-50 px-4 py-3 text-sm text-gray-700">{category.name}</li>)}</ul> : <p className="text-sm text-gray-500">Chưa có loại con.</p>}
                         </section>
                         <section className="rounded-lg border bg-white p-5">
                             <h3 className="mb-4 border-b pb-3 text-base font-semibold text-gray-900">Danh sách thông số</h3>
