@@ -27,6 +27,16 @@ public class ProductController {
                 .build());
     }
 
+//    @GetMapping("/home")
+//    public ResponseEntity<ApiResponse<List<ProductResponse>>> findHomeProducts() {
+//        List<ProductResponse> products = productService.findHomeProducts();
+//        return ResponseEntity.ok(ApiResponse.<List<ProductResponse>>builder()
+//                .code(200)
+//                .message("Lấy sản phẩm trang chủ thành công")
+//                .result(products)
+//                .build());
+//    }
+
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<ProductResponse>> findById(@PathVariable Integer id) {
         ProductResponse product = productService.findById(id);

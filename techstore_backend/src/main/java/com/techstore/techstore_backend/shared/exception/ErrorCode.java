@@ -61,6 +61,7 @@ public enum ErrorCode {
 
     IMAGE_NOT_EXIST(1038,"Không tìm thấy Image của sản phẩm",HttpStatus.BAD_REQUEST),
 
+    AI_NOT_CONFIGURED(1041, "AI chưa được cấu hình API key", HttpStatus.SERVICE_UNAVAILABLE),
 
     INTERNAL_ERROR(1100, "Lỗi hệ thống", HttpStatus.INTERNAL_SERVER_ERROR),
     INVALID_ARGUMENT(1101, "Dữ liệu không hợp lệ", HttpStatus.BAD_REQUEST),
