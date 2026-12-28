@@ -2,6 +2,13 @@ server:
   port: 8080
 
 spring:
+  ai:
+    openai:
+      api-key: ${GEMINI_KEY:}
+      base-url: https://generativelanguage.googleapis.com/v1beta/openai
+      chat:
+        options:
+          model: gemini-3.5-flash-lite # đổi theo model thực tế khả dụng trên AI Studio / project của bạn
   servlet:
     multipart:
       max-file-size: 10MB
@@ -30,9 +37,9 @@ jwt:
   refresh_duration: 72000
 
 cloudinary:
-  cloud-name: ${CLOUDINARY_CLOUD_NAME:dnniedh2d}
-  api-key: ${CLOUDINARY_API_KEY:821269299376188}
-  api-secret: ${CLOUDINARY_API_SECRET:AF-gW8iwLA57Ssqpf7D0uY9bu0c}
+  cloud-name: ${CLOUDINARY_CLOUD_NAME:}
+  api-key: ${CLOUDINARY_API_KEY:}
+  api-secret: ${CLOUDINARY_API_SECRET:}
 
 sepay:
   webhook:
